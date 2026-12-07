@@ -17,6 +17,7 @@ import { BrowserLinkRoutingSetting } from './routing/BrowserLinkRoutingSetting'
 import { BrowserLinkRoutingModifierSetting } from './routing/BrowserLinkRoutingModifierSetting'
 import { BrowserLinkRoutingBackgroundSetting } from './routing/BrowserLinkRoutingBackgroundSetting'
 import { BrowserTerminalLinkActionsSetting } from './routing/BrowserTerminalLinkActionsSetting'
+import { BrowserExternalBrowserFoldersSetting } from './routing/BrowserExternalBrowserFoldersSetting'
 import { BrowserLocalhostWorktreeLabelsSetting } from './routing/BrowserLocalhostWorktreeLabelsSetting'
 import { BrowserClientHostedRemoteSetting } from './routing/BrowserClientHostedRemoteSetting'
 import { BrowserSshWorkspaceRoutingSetting } from './routing/BrowserSshWorkspaceRoutingSetting'
@@ -336,6 +337,8 @@ export function BrowserPane({
           updateSettings={updateSettings}
         />
       ) : null}
+
+      <BrowserExternalBrowserFoldersSetting />
 
       {showLocalhostLabels || showProfileScope ? (
         <SettingsGroup>

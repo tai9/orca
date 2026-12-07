@@ -1,3 +1,4 @@
+import { noteExternalBrowserSourceFolder } from '@/lib/browser/navigation/http-link-external-browser'
 import type {
   HttpLinkActionDestinations as TerminalHttpLinkActionDestinations,
   HttpLinkRoutingPreferenceRequester as TerminalLinkRoutingPreferenceRequester
@@ -50,6 +51,8 @@ export function handleOscLink(
   if (!isTerminalOwnedLinkGesture(event)) {
     return false
   }
+  // Fork: OSC 8 links (agent TUIs) arrive here directly; record the pane's live folder for the browser picker.
+  noteExternalBrowserSourceFolder(deps.startupCwd || deps.worktreePath)
   const finish = (handled: boolean): boolean => {
     if (handled) {
       // Why: prevent anchor navigation without blocking xterm's document-level selection cleanup.

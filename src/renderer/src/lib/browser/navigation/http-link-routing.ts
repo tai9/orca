@@ -34,6 +34,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { OpenHttpLinkOptions, WorkspaceHttpLinkBrowserOpener } from './http-link-destinations'
 import { settleHttpLinkBrowserOpen } from './http-link-browser-completion'
+import { externalBrowserSourceFolder, openUrlInExternalBrowser } from './http-link-external-browser'
 
 export type HttpLinkSourceOwner =
   | { kind: 'local' }
@@ -126,16 +127,21 @@ export function canHttpLinkOpenInSourceGroup(
 }
 
 /** The one renderer route to the system browser for an address already resolved for it. */
-export async function openSystemHttpLink(url: string): Promise<void> {
-  await openSystemHttpLinkReportingOutcome(url)
+export async function openSystemHttpLink(url: string, worktreeId?: string | null): Promise<void> {
+  await openSystemHttpLinkReportingOutcome(url, worktreeId)
 }
 
 /** openSystemHttpLink for a caller that reports success: false when the launch failed, which it
- *  has already reported. */
-export async function openSystemHttpLinkReportingOutcome(url: string): Promise<boolean> {
+ *  has already reported, or when the person dismissed the browser picker. */
+export async function openSystemHttpLinkReportingOutcome(
+  url: string,
+  worktreeId?: string | null
+): Promise<boolean> {
   try {
-    await window.api.shell.openUrl(url)
-    return true
+    return await openUrlInExternalBrowser(
+      url,
+      externalBrowserSourceFolder(worktreeId, storeAccessor?.()?.activeWorktreeId)
+    )
   } catch {
     showBrowserOpenFailure(null)
     return false
@@ -286,11 +292,13 @@ function executeHttpLink(
   if (localhostRoute) {
     void openLabeledLocalhostLink(url, localhostRoute, (labeledUrl) => {
       if (opts.linkContext?.isCurrentRequest?.() !== false) {
-        void openSystemHttpLink(labeledUrl)
+        void openSystemHttpLink(labeledUrl, worktreeId)
       }
     })
   } else {
-    openOwnedSystemHttpLink(url, effectiveSourceOwner, worktreeId, openSystemHttpLink)
+    openOwnedSystemHttpLink(url, effectiveSourceOwner, worktreeId, (target) =>
+      openSystemHttpLink(target, worktreeId)
+    )
   }
   return 'system-browser'
 }

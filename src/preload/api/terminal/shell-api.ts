@@ -13,6 +13,13 @@ import type {
   ForwardedUrlOpenResult
 } from '../../../shared/workspace/ports/forwarded-url-open'
 
+import type {
+  ExternalBrowserFolderRule,
+  ExternalBrowserTarget,
+  OpenUrlRoutedRequest,
+  OpenUrlRoutedResult
+} from '../../../shared/shell/external-browser/external-browser-types'
+
 export type ShellApi = {
   /** Every OS open names the path's owner; main refuses anything not owned by this computer. */
   openPath: (path: string, ownerHostId: ExecutionHostId) => Promise<void>
@@ -24,6 +31,11 @@ export type ShellApi = {
     request: ShellOpenExternalEditorRequest
   ) => Promise<ShellOpenExternalEditorResult>
   openUrl: (url: string) => Promise<void>
+  /** Fork: opens in the source folder's remembered browser profile, or asks with a native menu. */
+  openUrlRouted?: (request: OpenUrlRoutedRequest) => Promise<OpenUrlRoutedResult>
+  listExternalBrowsers?: () => Promise<ExternalBrowserTarget[]>
+  listExternalBrowserFolderRules?: () => Promise<ExternalBrowserFolderRule[]>
+  setExternalBrowserFolderRule?: (folder: string, targetId: string | null) => Promise<void>
   /** Desktop only: opens a forward's local URL, choosing 127.0.0.1 when another app holds [::1]. */
   openForwardedUrl?: (request: ForwardedUrlOpenRequest) => Promise<ForwardedUrlOpenResult>
   openFilePath: (

@@ -26,6 +26,7 @@ import { resolveRemoteSshEditorLaunchSpec } from '../../external-editors/remote-
 import { resolveOpenInEditorCommand } from '../../external-editors/open-in-editor-command'
 import { openPathInDefaultApp } from '../../external-editors/default-app-location-open'
 import { registerForwardedUrlOpenHandler } from './forwarded-url-open-handler'
+import { registerExternalBrowserHandlers } from './external-browser/external-browser-handlers'
 import { toSshExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
   isEditorSshHostForOwner,
@@ -178,6 +179,7 @@ export function registerShellHandlers(
   )
 
   registerForwardedUrlOpenHandler(ipc)
+  registerExternalBrowserHandlers(ipc)
 
   ipc.handle('shell:openUrl', (_event, rawUrl: string) => {
     let parsed: URL

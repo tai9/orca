@@ -15,6 +15,13 @@ import type {
   ForwardedUrlOpenResult
 } from '../../../shared/workspace/ports/forwarded-url-open'
 
+import type {
+  ExternalBrowserFolderRule,
+  ExternalBrowserTarget,
+  OpenUrlRoutedRequest,
+  OpenUrlRoutedResult
+} from '../../../shared/shell/external-browser/external-browser-types'
+
 export const shellApi = {
   openPath: (path: string, ownerHostId: ExecutionHostId): Promise<void> =>
     ipcRenderer.invoke('shell:openPath', path, ownerHostId),
@@ -31,6 +38,18 @@ export const shellApi = {
     ipcRenderer.invoke('shell:openInExternalEditor', request),
 
   openUrl: (url: string): Promise<void> => ipcRenderer.invoke('shell:openUrl', url),
+
+  openUrlRouted: (request: OpenUrlRoutedRequest): Promise<OpenUrlRoutedResult> =>
+    ipcRenderer.invoke('shell:openUrlRouted', request),
+
+  listExternalBrowsers: (): Promise<ExternalBrowserTarget[]> =>
+    ipcRenderer.invoke('shell:listExternalBrowsers'),
+
+  listExternalBrowserFolderRules: (): Promise<ExternalBrowserFolderRule[]> =>
+    ipcRenderer.invoke('shell:listExternalBrowserFolderRules'),
+
+  setExternalBrowserFolderRule: (folder: string, targetId: string | null): Promise<void> =>
+    ipcRenderer.invoke('shell:setExternalBrowserFolderRule', folder, targetId),
 
   openForwardedUrl: (request: ForwardedUrlOpenRequest): Promise<ForwardedUrlOpenResult> =>
     ipcRenderer.invoke('shell:openForwardedUrl', request),

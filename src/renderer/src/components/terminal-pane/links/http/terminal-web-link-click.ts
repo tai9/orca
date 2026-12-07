@@ -12,6 +12,7 @@ import {
 } from './terminal-url-link-hit-testing'
 import type { HttpLinkSourceOwner } from '@/lib/browser/navigation/http-link-routing'
 import type { TerminalLinkActionContext } from '../terminal-link-action-request'
+import { noteExternalBrowserSourceFolder } from '@/lib/browser/navigation/http-link-external-browser'
 
 type TerminalWebLinkClickDeps = Pick<
   LinkHandlerDeps,
@@ -38,6 +39,8 @@ export function handleTerminalWebLinkClick(
     return false
   }
 
+  // Fork: a system-browser open picks its browser profile by the folder the terminal is in.
+  noteExternalBrowserSourceFolder(deps.startupCwd || deps.worktreePath)
   let handled: boolean
   const completeUrl = deps.terminal ? findHttpLinkAtTerminalMouseEvent(deps.terminal, event) : null
   if (completeUrl) {

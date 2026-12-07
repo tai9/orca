@@ -25855,6 +25855,14 @@
         "hostUnreachable": "Couldn't read Jira access from {{host}}. Nothing from this computer is shown in its place."
       },
       "statusUnavailable": "Unavailable"
+    },
+    "BrowserExternalBrowserFoldersSetting": {
+      "title": "Browser per folder",
+      "description": "Links opened outside Orca use the browser profile remembered for the folder they come from (a terminal’s current folder, or its workspace). A folder’s choice also covers its subfolders. Pick \"Always use for…\" in the browser menu to add one.",
+      "empty": "No folders yet. Links ask which browser to use.",
+      "system": "System default browser",
+      "remove": "Forget",
+      "saveFailed": "Couldn't save the folder's browser."
     }
   },
   "dashboardPopout": {
