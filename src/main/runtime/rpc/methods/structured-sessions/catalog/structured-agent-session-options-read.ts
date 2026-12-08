@@ -61,6 +61,16 @@ export const STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS = [
       )
   }),
   defineMethod({
+    name: 'agentSession.claudeAccountPin',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: OptionsParams,
+    handler: async (params, ctx) => {
+      const host = await requireInstalledStructuredHost(ctx, params.sessionId)
+      return { pin: host.deps.store.getRecord(params.sessionId)?.claudeAccountPin ?? null }
+    }
+  }),
+  defineMethod({
     name: 'agentSession.options',
     permission: 'workspace',
     share: SHARE_BY_SESSION,

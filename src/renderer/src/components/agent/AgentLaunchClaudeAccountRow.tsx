@@ -33,13 +33,13 @@ export function AgentLaunchClaudeAccountRow({
       s.settings?.activeClaudeManagedAccountId ??
       null
   )
-  const hostAccounts = (accounts ?? []).filter((account) => account.managedAuthRuntime !== 'wsl')
-  if (hostAccounts.length === 0) {
+  const localAccounts = (accounts ?? []).filter((account) => account.managedAuthRuntime !== 'wsl')
+  if (localAccounts.length === 0) {
     return null
   }
   const systemLabel = t('accounts.claude.systemDefault', 'System default')
   const labelOf = (id: string | null): string => {
-    const account = id ? hostAccounts.find((entry) => entry.id === id) : undefined
+    const account = id ? localAccounts.find((entry) => entry.id === id) : undefined
     return account ? getManagedAccountInlineLabel(account) : systemLabel
   }
   const current =
@@ -84,7 +84,7 @@ export function AgentLaunchClaudeAccountRow({
             <DropdownMenuRadioItem value={CLAUDE_ACCOUNT_PIN_SYSTEM}>
               {systemLabel}
             </DropdownMenuRadioItem>
-            {hostAccounts.map((account) => (
+            {localAccounts.map((account) => (
               <DropdownMenuRadioItem key={account.id} value={account.id}>
                 <span className="truncate">{getManagedAccountInlineLabel(account)}</span>
               </DropdownMenuRadioItem>

@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import {
   CLAUDE_ACCOUNT_PIN_SYSTEM,
@@ -7,11 +8,9 @@ import {
   CLAUDE_USER_CONFIG_DIR_ENV,
   isClaudeAccountPin
 } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
-import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import { readUserClaudeConfigDirAsSet, type ClaudeProfileDescriptor } from '../claude-profile-paths'
 import type { ClaudeEnvPatch } from '../../runtime-auth/environment'
 import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
-import { prepareClaudeProfileForLaunch } from './claude-profile-launch-preparation'
 import type { ClaudeProfileRouter } from './claude-profile-router'
 
 /** The profile a pinned launch runs: null is System default, undefined an unknown pin. */
@@ -28,21 +27,28 @@ export function pinnedClaudeProfile(
   return router.coveredBySystemDefault(pin) ? null : router.describe(pin)
 }
 
+async function publishPointer(pointer: string, home: string): Promise<void> {
+  if ((await readFile(pointer, 'utf8').catch(() => null)) === home) {
+    return
+  }
+  await mkdir(dirname(pointer), { recursive: true, mode: 0o700 })
+  const staged = `${pointer}.${randomUUID()}.tmp`
+  await writeFile(staged, home, { mode: 0o600 })
+  await rename(staged, pointer)
+}
+
 /** A pinned pane reads its own pointer, so switching the selection never moves it. */
-export function pinnedClaudeTerminalEnv(
+export async function pinnedClaudeTerminalEnv(
   router: ClaudeProfileRouter,
   pin: string
-): ClaudeEnvPatch | null {
+): Promise<ClaudeEnvPatch | null> {
   const profile = pinnedClaudeProfile(router, pin)
   if (profile === undefined) {
     return null
   }
   const pointer = join(router.args.dataRoot, 'claude-profiles', 'pinned', pin)
   const home = profile?.home ?? ''
-  if (!existsSync(pointer) || readFileSync(pointer, 'utf8') !== home) {
-    mkdirSync(dirname(pointer), { recursive: true, mode: 0o700 })
-    writeFileAtomically(pointer, home, { mode: 0o600 })
-  }
+  await publishPointer(pointer, home)
   if (profile) {
     router.setUpInBackground(profile)
   }
@@ -63,14 +69,8 @@ export async function preparePinnedClaudeLaunch(
   if (profile === undefined) {
     return null
   }
-  await (profile
-    ? prepareClaudeProfileForLaunch(
-        profile,
-        (value) => router.setUp(value),
-        router.args.refreshWaitMs
-      )
-    : router.envReady)
-  const envPatch = pinnedClaudeTerminalEnv(router, pin)
+  await (profile ? router.prepareAccount(profile.accountId) : router.envReady)
+  const envPatch = await pinnedClaudeTerminalEnv(router, pin)
   if (!envPatch) {
     return null
   }

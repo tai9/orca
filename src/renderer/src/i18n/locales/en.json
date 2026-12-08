@@ -22224,6 +22224,10 @@
       "useKnownId": "Use known user ID \"{{value0}}\""
     },
     "native-chat": {
+      "claudeAccount": {
+        "follows": "Follows the Claude account selected in the status bar",
+        "pinned": "This chat always uses this account"
+      },
       "install": {
         "checking": "Checking whether {{agent}} is ready on this host…",
         "cliInstall": "Install",

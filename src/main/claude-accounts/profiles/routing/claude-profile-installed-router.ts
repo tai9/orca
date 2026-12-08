@@ -44,11 +44,18 @@ export function withClaudeProfileTerminalEnv<Env extends Record<string, string> 
   env: Env,
   target: ClaudeAccountSelectionTarget
 ): Env | Record<string, string> {
-  const pinned = hostClaudeAccountPin(env, target)
-  const profileEnv =
-    (pinned && installed && pinnedClaudeTerminalEnv(installed, pinned)) ||
-    installed?.terminalEnv(target)
+  const profileEnv = installed?.terminalEnv(target)
   return profileEnv ? { ...env, ...profileEnv } : env
+}
+
+/** A pane pinned to an account reads that account's pointer instead of the selection's. */
+export async function withPinnedClaudeTerminalEnv<Env extends Record<string, string> | undefined>(
+  env: Env,
+  target: ClaudeAccountSelectionTarget
+): Promise<Env | Record<string, string>> {
+  const pin = hostClaudeAccountPin(env, target)
+  const pinned = pin && installed ? await pinnedClaudeTerminalEnv(installed, pin) : null
+  return pinned ? { ...env, ...pinned } : env
 }
 
 function hostClaudeAccountPin(

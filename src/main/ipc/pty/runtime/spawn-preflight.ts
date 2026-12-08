@@ -1,6 +1,7 @@
 import {
   preparePinnedClaudeAuth,
-  withClaudeProfileTerminalEnv
+  withClaudeProfileTerminalEnv,
+  withPinnedClaudeTerminalEnv
 } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
@@ -106,6 +107,7 @@ export async function prepareRuntimePtySpawn(
   ctx.wslHoldReadAnchor = target.wslHoldReadAnchor
   ctx.codexSelectionTarget = target.codexSelectionTarget
   args.env = withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
+  args.env = await withPinnedClaudeTerminalEnv(args.env, ctx.codexSelectionTarget)
   const pinnedClaudeAuth = ctx.isClaudeLaunch
     ? await preparePinnedClaudeAuth(args.env, ctx.codexSelectionTarget)
     : null
