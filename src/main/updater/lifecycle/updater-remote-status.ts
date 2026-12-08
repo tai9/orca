@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { canSelfUpdate } from '../fork-self-update'
 import { translateMain } from '../../i18n/main-i18n'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import type { UpdateCheckOptions, UpdateStatus } from '../../../shared/updater/update-status-types'
@@ -19,7 +20,7 @@ export abstract class UpdaterRemoteStatus extends UpdaterNudge {
   }
 
   protected getRemoteServerUpdateSupport(): RemoteServerUpdateSupport {
-    if (!app.isPackaged) {
+    if (!canSelfUpdate()) {
       return {
         installMode: this.updateInstallMode,
         automatic: false,

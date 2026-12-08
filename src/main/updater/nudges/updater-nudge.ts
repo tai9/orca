@@ -1,4 +1,5 @@
 import { app, powerMonitor } from 'electron'
+import { canSelfUpdate } from '../fork-self-update'
 import { fetchNudge, shouldApplyNudge } from './nudge-campaign'
 import {
   AUTO_UPDATE_CHECK_INTERVAL_MS,
@@ -11,7 +12,7 @@ import { UpdaterBuildSelection } from '../releases/updater-build-selection'
 
 export abstract class UpdaterNudge extends UpdaterBuildSelection {
   protected async checkForUpdateNudge(): Promise<void> {
-    if (!app.isPackaged || !this.areBackgroundUpdateChecksEnabled()) {
+    if (!canSelfUpdate() || !this.areBackgroundUpdateChecksEnabled()) {
       return
     }
     if (this.nudgeCheckInFlight) {
