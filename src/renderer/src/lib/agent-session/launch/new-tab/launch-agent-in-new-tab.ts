@@ -1,4 +1,5 @@
 import { refuseAgentTabLaunch, refuseUnavailableAgentTabLaunch } from './launch-agent-tab-refusal'
+import { CLAUDE_ACCOUNT_PIN_ENV } from '../../../../../../shared/agent-accounts/claude/claude-profile-routing'
 import {
   launchNewTabPromptThroughHost,
   newTabPromptLaunchesThroughHost
@@ -248,6 +249,10 @@ function openAgentInNewTab(
       promptDeliveryResult: launched.promptDeliveryResult
     }
   }
+  const claudeAccountPin = agent === 'claude' && !isRemote ? args.claudeAccountPin : undefined
+  const startupEnv = claudeAccountPin
+    ? { ...startupPlan.env, [CLAUDE_ACCOUNT_PIN_ENV]: claudeAccountPin }
+    : startupPlan.env
   const tab = store.createTab(worktreeId, groupId, undefined, {
     launchAgent: agent,
     quickCommandLabel,
@@ -257,7 +262,7 @@ function openAgentInNewTab(
     pendingStartup: {
       ...(trustWorktreeId ? { trustWorktreeId } : {}),
       command: startupPlan.launchCommand,
-      ...(startupPlan.env ? { env: startupPlan.env } : {}),
+      ...(startupEnv ? { env: startupEnv } : {}),
       launchConfig: startupPlan.launchConfig,
       launchAgent: agent,
       ...(agentArgs !== undefined ? { agentArgsOverride: agentArgs } : {}),

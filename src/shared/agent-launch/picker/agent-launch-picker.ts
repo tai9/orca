@@ -74,6 +74,8 @@ export type AgentPickerDraft = {
   }
   /** The first prompt typed in the panel, set only on the launch: never part of a kept setup. */
   prompt?: string
+  /** Claude account id, or `system`, for this launch only; unset follows the selection. */
+  claudeAccountPin?: string
 }
 
 export function agentPickerDraft(

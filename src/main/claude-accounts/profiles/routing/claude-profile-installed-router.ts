@@ -5,6 +5,9 @@ import type { ClaudeProfileRouter } from './claude-profile-router'
 import type { ClaudeWslProfileRouter } from '../wsl/claude-profile-wsl-router'
 import type { ClaudeAccountSelectionTarget } from '../../selection/runtime-selection'
 import type { ClaudeObservedConfigDirs } from './claude-observed-config-dirs'
+import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
+import { pinnedClaudeTerminalEnv, preparePinnedClaudeLaunch } from './claude-profile-pinned-launch'
+import { CLAUDE_ACCOUNT_PIN_ENV } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
 
 let installed: ClaudeProfileRouter | undefined
 
@@ -41,8 +44,27 @@ export function withClaudeProfileTerminalEnv<Env extends Record<string, string> 
   env: Env,
   target: ClaudeAccountSelectionTarget
 ): Env | Record<string, string> {
-  const profileEnv = installed?.terminalEnv(target)
+  const pinned = hostClaudeAccountPin(env, target)
+  const profileEnv =
+    (pinned && installed && pinnedClaudeTerminalEnv(installed, pinned)) ||
+    installed?.terminalEnv(target)
   return profileEnv ? { ...env, ...profileEnv } : env
+}
+
+function hostClaudeAccountPin(
+  env: Record<string, string> | undefined,
+  target: ClaudeAccountSelectionTarget
+): string | null {
+  return target.runtime === 'wsl' ? null : env?.[CLAUDE_ACCOUNT_PIN_ENV]?.trim() || null
+}
+
+/** A pane pinned to an account prepares that account instead of the selection. */
+export async function preparePinnedClaudeAuth(
+  env: Record<string, string> | undefined,
+  target: ClaudeAccountSelectionTarget
+): Promise<ClaudeRuntimeAuthPreparation | null> {
+  const pin = hostClaudeAccountPin(env, target)
+  return pin && installed ? preparePinnedClaudeLaunch(installed, pin) : null
 }
 
 /** The user's CLAUDE_CONFIG_DIR from the login shell, folders Orca saw Claude use, and account homes. */

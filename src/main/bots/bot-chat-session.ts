@@ -1,6 +1,7 @@
 // An agent's sessions are native chats in its home folder; each person it works with has one ongoing
 // Home Chat: the owner's, shared with its direct messages, and one per teammate it is shared with.
 import { opensHostTab } from '../../shared/bots/bot-acts-for'
+import { CLAUDE_ACCOUNT_PIN_OPTION_ID } from '../../shared/agent-accounts/claude/claude-profile-routing'
 import { actsForTabPerson } from './team-share/teammate-rules'
 import type { BotSessionStart } from './bot-session-start'
 import { randomUUID } from 'node:crypto'
@@ -254,7 +255,10 @@ export async function startBotSession(
   }
   const options = {
     ...launch,
-    ...(permissionMode ? { [AGENT_CHAT_PERMISSION_MODE_OPTION_ID]: permissionMode } : {})
+    ...(permissionMode ? { [AGENT_CHAT_PERMISSION_MODE_OPTION_ID]: permissionMode } : {}),
+    ...(bot.agent === 'claude' && bot.claudeAccountPin
+      ? { [CLAUDE_ACCOUNT_PIN_OPTION_ID]: bot.claudeAccountPin }
+      : {})
   }
   const host = botStructuredHost(runtime, input.refuseDuringShutdown)
   // A chat the owner made in a teammate's workspace is listed there, as theirs are: no host tab.

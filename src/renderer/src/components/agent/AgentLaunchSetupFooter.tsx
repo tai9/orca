@@ -1,5 +1,14 @@
 import { terminalPendingLabel } from './launch-menu/new-tab-agent-menu-model'
-import { Suspense, useCallback, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react'
+import {
+  Suspense,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref
+} from 'react'
+import { AgentLaunchClaudeAccountRow } from './AgentLaunchClaudeAccountRow'
 import { CornerDownLeft, MessageSquare, SquareTerminal } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { Button } from '@/components/ui/button'
@@ -107,9 +116,13 @@ export function AgentLaunchSetupFooter({
   ref?: Ref<AgentLaunchSetupFooterHandle>
   disabled?: boolean
   terminalBlocked?: boolean
-  onLaunch: (surface: AgentPickerSurface, prompt?: string) => boolean | void | Promise<boolean>
+  onLaunch: (
+    surface: AgentPickerSurface,
+    fields: Pick<AgentPickerDraft, 'prompt' | 'claudeAccountPin'>
+  ) => boolean | void | Promise<boolean>
 }): React.JSX.Element {
   const t = useTranslate()
+  const [claudeAccountPin, setClaudeAccountPin] = useState<string | undefined>()
   const composer = useRef<NativeChatComposerHandle>(null)
   // A launch asked for while the lazy composer is still loading; it submits on mount.
   const pendingLaunch = useRef(false)
@@ -138,6 +151,15 @@ export function AgentLaunchSetupFooter({
   useImperativeHandle(ref, () => ({ launch }))
   return (
     <>
+      {entry.agent === 'claude' ? (
+        <div className="shrink-0 px-2.5 pb-1.5">
+          <AgentLaunchClaudeAccountRow
+            pin={claudeAccountPin}
+            disabled={disabled}
+            onChange={setClaudeAccountPin}
+          />
+        </div>
+      ) : null}
       <div
         className="border-t border-border px-3 pt-3 pb-2"
         onKeyDownCapture={(event) => {
@@ -154,7 +176,10 @@ export function AgentLaunchSetupFooter({
             onLaunch={(prompt) =>
               surface.current === 'terminal' && terminalBlocked
                 ? false
-                : onLaunch(surface.current, prompt)
+                : onLaunch(surface.current, {
+                    ...(prompt ? { prompt } : {}),
+                    ...(claudeAccountPin ? { claudeAccountPin } : {})
+                  })
             }
           />
         </Suspense>

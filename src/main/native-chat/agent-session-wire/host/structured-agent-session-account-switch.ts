@@ -3,7 +3,8 @@ import type { StructuredAgentSessionHost } from './structured-agent-session-host
 type AccountSwitchHost = Pick<
   StructuredAgentSessionHost,
   'loadedSessionIds' | 'sessionAgent' | 'childAccountHome' | 'releaseOffAccount'
->
+> &
+  Partial<Pick<StructuredAgentSessionHost, 'deps'>>
 
 /** A running agent keeps the account it launched with, so after an account switch each idle chat of
  *  `agent` whose agent runs on another account than the committed selection stops; its next turn
@@ -22,7 +23,12 @@ export async function releaseIdleChatsOnOtherAccount(
   await Promise.all(
     host.loadedSessionIds().map(async (id) => {
       // Any running child: one whose agent keeps a single home reports no home of its own.
-      if (host.sessionAgent(id) !== agent || !host.childAccountHome(id, true)) {
+      // A chat pinned to an account keeps it whatever the selection is.
+      if (
+        host.sessionAgent(id) !== agent ||
+        !host.childAccountHome(id, true) ||
+        host.deps?.store.getRecord(id)?.claudeAccountPin
+      ) {
         return
       }
       await host.releaseOffAccount(id, committed).catch((error: unknown) => {

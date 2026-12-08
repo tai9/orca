@@ -55,6 +55,8 @@ export type StructuredAgentAccountHomeRequest = {
   workspacePath: (() => Promise<string>) | null
   /** The permission mode a new chat starts in, when it names one. */
   permissionMode?: string
+  /** Claude account id, or `system`, the chat is pinned to instead of the selection. */
+  claudeAccountPin?: string
 }
 
 /** What resolving an account may ask of the runtime around it. */

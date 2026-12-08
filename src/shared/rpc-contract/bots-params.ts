@@ -196,6 +196,7 @@ export function applyBotMemberUpdates(
 export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
   const {
     permissionMode,
+    claudeAccountPin,
     launch,
     projectId,
     removeMember,
@@ -270,6 +271,11 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     delete next.permissionMode
   } else if (permissionMode !== undefined) {
     next.permissionMode = permissionMode
+  }
+  if (claudeAccountPin === null) {
+    delete next.claudeAccountPin
+  } else if (claudeAccountPin !== undefined) {
+    next.claudeAccountPin = claudeAccountPin
   }
   if (launch) {
     next.launch = launch

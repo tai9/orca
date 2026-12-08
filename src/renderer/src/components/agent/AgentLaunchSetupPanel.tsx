@@ -394,13 +394,13 @@ export function AgentLaunchSetupPanel({
             entry={entry}
             terminalBlocked={terminalBlocked}
             disabled={disabled}
-            onLaunch={(surface, prompt) => {
+            onLaunch={(surface, fields) => {
               const current = getDraft()
               return current
                 ? onUse({
                     ...acceptAgentPickerArguments(entry, current),
                     surface,
-                    ...(prompt ? { prompt } : {})
+                    ...fields
                   })
                 : false
             }}

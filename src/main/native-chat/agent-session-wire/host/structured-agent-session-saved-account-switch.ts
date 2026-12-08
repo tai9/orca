@@ -74,7 +74,7 @@ export async function moveChatsToSelectedAccount(
     host.loadedSessionIds().map(async (sessionId) => {
       const from = host.sessionAgent(sessionId) === agent && host.reads.childAccountKey(sessionId)
       // No account selected when it launched: it ran on whatever login agy held, so nothing to name.
-      if (!from) {
+      if (!from || host.deps.store.getRecord(sessionId)?.claudeAccountPin) {
         return
       }
       const fence = host.deps.store.getRecord(sessionId)?.lease.runtimeFence ?? 0

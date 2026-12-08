@@ -1,3 +1,7 @@
+import {
+  CLAUDE_ACCOUNT_PIN_OPTION_ID,
+  isClaudeAccountPin
+} from '../../../../shared/agent-accounts/claude/claude-profile-routing'
 import { AGENT_SESSION_FOUNDING_FENCE } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import {
@@ -25,8 +29,11 @@ export function agentSessionRecordIdentityFields(
   now: number
 ) {
   // Wire options carry permission mode; records store it separately.
-  const { [AGENT_CHAT_PERMISSION_MODE_OPTION_ID]: permissionMode, ...options } =
-    identity.options ?? {}
+  const {
+    [AGENT_CHAT_PERMISSION_MODE_OPTION_ID]: permissionMode,
+    [CLAUDE_ACCOUNT_PIN_OPTION_ID]: claudeAccountPin,
+    ...options
+  } = identity.options ?? {}
   const conversationName = normalizeAgentSessionConversationName(identity.conversationName)
   return {
     schemaVersion: AGENT_SESSION_RECORD_SCHEMA_VERSION,
@@ -37,6 +44,9 @@ export function agentSessionRecordIdentityFields(
     ...(identity.forkedFrom ? { forkedFrom: identity.forkedFrom } : {}),
     ...(Object.keys(options).length > 0 ? { options } : {}),
     ...(permissionMode ? { permissionMode } : {}),
+    ...(identity.provider === 'claude' && isClaudeAccountPin(claudeAccountPin)
+      ? { claudeAccountPin }
+      : {}),
     ...(identity.launchArgs ? { launchArgs: [...identity.launchArgs] } : {}),
     // /clear retains its tab and launch directory.
     ...(identity.launchDirectory ? { launchDirectory: identity.launchDirectory } : {}),

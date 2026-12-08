@@ -52,6 +52,11 @@ export const BotCreate = lazyZodSchema(() =>
     launch: BotLaunchSchema.optional(),
     /** Absent, its chats follow the native chat permission default. */
     permissionMode: z.enum(AGENT_CHAT_PERMISSION_MODES).optional(),
+    /** Absent, its Claude chats follow the account selection. */
+    claudeAccountPin: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{1,128}$/)
+      .optional(),
     /** Absent, the bot gets a random mascot. */
     avatar: SettableBotAvatar.optional(),
     /** Absent, the mascot's own sky blue. */
@@ -154,6 +159,12 @@ export const BotUpdate = lazyZodSchema(() =>
         sidebarOrder: z.number().int().nonnegative().optional(),
         /** null clears the override. */
         permissionMode: z.enum(AGENT_CHAT_PERMISSION_MODES).nullable().optional(),
+        /** null follows the account selection again. */
+        claudeAccountPin: z
+          .string()
+          .regex(/^[A-Za-z0-9_-]{1,128}$/)
+          .nullable()
+          .optional(),
         /** null clears it; a new agent without one clears it too, since it belongs to the old agent. */
         launch: BotLaunchSchema.nullable().optional(),
         notifications: BotNotificationsSchema.optional(),

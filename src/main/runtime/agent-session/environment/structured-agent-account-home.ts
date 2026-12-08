@@ -2,6 +2,7 @@ import type { AgentSessionAccountKind } from '../../../../shared/agent-session/f
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
+import { pinnedClaudeProfile } from '../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 import { claudeRoutedHomeAsync } from '../../../claude-accounts/profiles/routing/claude-profile-routed-home'
 import { normalizeCodexRuntimeSelection } from '../../../codex-accounts/account-management/runtime-selection'
 import {
@@ -19,6 +20,8 @@ export type StructuredClaudeAccountHomeDeps = {
   wslDistro: string | null
   /** `identity` names the selected account before its folder exists; the default checks availability. */
   purpose?: 'identity'
+  /** A chat's pinned account id or `system`; unset follows the selection. */
+  pin?: string
   getClaudeConfigDirectory: (
     target: { runtime: 'host' } | { runtime: 'wsl'; wslDistro: string }
   ) => string | null | undefined
@@ -29,9 +32,13 @@ export async function resolveStructuredClaudeAccountHomePath(
 ): Promise<string> {
   // Why only an account: System default keeps the launch-env and configured homes below.
   const router = deps.wslDistro ? undefined : getClaudeProfileRouter()
-  const accountHome = router
-    ? await claudeRoutedHomeAsync(router, deps.purpose === 'identity' ? 'identity' : 'checked')
-    : null
+  const pinned = router && deps.pin ? pinnedClaudeProfile(router, deps.pin) : undefined
+  const accountHome =
+    pinned !== undefined
+      ? (pinned?.home ?? null)
+      : router
+        ? await claudeRoutedHomeAsync(router, deps.purpose === 'identity' ? 'identity' : 'checked')
+        : null
   if (accountHome) {
     return accountHome
   }

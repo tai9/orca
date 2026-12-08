@@ -12,3 +12,13 @@ export const CLAUDE_PROFILE_MISSING_MESSAGE =
 
 export const CLAUDE_PROFILE_SETUP_FAILED_MESSAGE =
   'The selected Claude account could not be set up. Try again or choose another account.'
+
+/** Pins one launch to a Claude account id, or `system` for System default, instead of the selection. */
+export const CLAUDE_ACCOUNT_PIN_ENV = 'ORCA_CLAUDE_ACCOUNT_PIN'
+export const CLAUDE_ACCOUNT_PIN_SYSTEM = 'system'
+/** Wire option a chat create carries its pin in; the record stores it as `claudeAccountPin`. */
+export const CLAUDE_ACCOUNT_PIN_OPTION_ID = 'orcaClaudeAccount'
+
+export function isClaudeAccountPin(value: unknown): value is string {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value)
+}

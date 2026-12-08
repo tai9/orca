@@ -1,4 +1,5 @@
 import { isOptionalUsageLimitContinueCancel } from './stopping/agent-session-usage-limit-continue'
+import { isClaudeAccountPin } from '../../agent-accounts/claude/claude-profile-routing'
 import type { AgentSessionDeathEvidence } from './leases/agent-session-death-evidence'
 import {
   isAgentSessionRewindRecord,
@@ -139,6 +140,8 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   options?: Record<string, string>
   /** The permission mode the user chose; Orca's, so a provider's options answer never replaces it. */
   permissionMode?: string
+  /** Claude account id, or `system`, this chat always runs on instead of the selection. */
+  claudeAccountPin?: string
   usageLimitContinueCancel?: { turnItemId: string; resetsAt: number }
   /** The newest async question row the person skipped; it and every earlier question stop
    *  waiting on them, on every device. A malformed one is dropped on read. */
@@ -321,6 +324,7 @@ export function isPersistedAgentSessionObservationRecord(
       (record.options === undefined || isAgentSessionOptions(record.options)) &&
       (record.permissionMode === undefined ||
         isBoundedString(record.permissionMode, MAX_ID_LENGTH)) &&
+      (record.claudeAccountPin === undefined || isClaudeAccountPin(record.claudeAccountPin)) &&
       isOptionalUsageLimitContinueCancel(record.usageLimitContinueCancel) &&
       (record.rewind === undefined || isAgentSessionRewindRecord(record.rewind)) &&
       (record.providerContextBoundary === undefined ||

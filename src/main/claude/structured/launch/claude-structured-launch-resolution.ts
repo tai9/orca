@@ -166,6 +166,7 @@ export function claudeStructuredLaunchPart(
     const { record } = basis
     const accountHome =
       keptClaudeAgentAccountHome(record) ?? requireLegacyAgentSessionAccountHome(record.accountHome)
+    const pinnedHome = { path: accountHome.path, pin: record.claudeAccountPin }
     const router = getClaudeProfileRouter()
     const active = activeProviderContext(record)
     const head = active.head?.handle ?? null
@@ -203,7 +204,7 @@ export function claudeStructuredLaunchPart(
       command: sources.command,
       prefixArgs: sources.prefixArgs,
       cwd,
-      env: await withClaudeLaunchAccountPin(router, probeEnv, accountHome.path)
+      env: await withClaudeLaunchAccountPin(router, probeEnv, pinnedHome)
     }
     const launchFlags = resolveClaudeLaunchFlags(
       { ...deps, prepareVisuals: basis.visuals },
@@ -262,7 +263,7 @@ export function claudeStructuredLaunchPart(
       sources,
       { runtimeOnPath: false }
     )
-    const accountRecipe = await prepareClaudeLaunchAccount(router, baseEnv, accountHome.path)
+    const accountRecipe = await prepareClaudeLaunchAccount(router, baseEnv, pinnedHome)
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.
     const launchEnv = { ...baseEnv, ...claudeConfigDirEnvPatch(launchHome, { env: baseEnv }) }

@@ -22,13 +22,14 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     if (!registration) {
       return null
     }
-    return async ({ launchEnv, location }, permissionMode?: string) =>
+    return async ({ launchEnv, location }, permissionMode?: string, claudeAccountPin?: string) =>
       registration.resolveAccountHome(
         {
           launchEnv,
           location: location ?? null,
           purpose,
           ...(permissionMode ? { permissionMode } : {}),
+          ...(claudeAccountPin ? { claudeAccountPin } : {}),
           workspacePath:
             purpose === 'launch'
               ? async () =>
@@ -80,7 +81,7 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
       beforeFirstTurn ? 'catalog' : purpose
     )
     const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
-    return (await read?.({ launchEnv, location })) ?? null
+    return (await read?.({ launchEnv, location }, undefined, record.claudeAccountPin)) ?? null
   }
 
   /** This desktop selects the real System Default for Codex now: no managed account, and the
@@ -119,7 +120,7 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     const prepare = this.structuredAgentAccountHomeResolver(provider, '', 'launch', launchDirectory)
     await this.accounts.prepareHostAgentLaunch(provider)
     const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
-    return (await prepare?.({ launchEnv, location })) ?? null
+    return (await prepare?.({ launchEnv, location }, undefined, record.claudeAccountPin)) ?? null
   }
 
   /** Resolve account home through this host's agent registration when reading catalogs or switching harnesses. */

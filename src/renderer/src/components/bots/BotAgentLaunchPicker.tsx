@@ -29,6 +29,8 @@ export type BotAgentSetup = {
   agent: BotAgent
   launch?: BotLaunch
   permissionMode?: AgentChatPermissionMode
+  /** Claude account id, or `system`, the bot's Claude chats run on; unset follows the selection. */
+  claudeAccountPin?: string
 }
 
 type Projection = { signature: string; entry: AgentPickerEntry; draft: AgentPickerDraft }

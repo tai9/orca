@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { CLAUDE_ACCOUNT_PIN_OPTION_ID } from '../../../../../shared/agent-accounts/claude/claude-profile-routing'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
@@ -82,6 +83,16 @@ export function useTabAgentMenuLaunch({
       const { agent } = row
       const entry = getCatalogEntry(agent)
       const label = entry?.label ?? agent
+      const freshInputs = draft
+        ? agentPickerFreshLaunchInputs(
+            draft,
+            {
+              surface: row.kind === 'chat' ? 'chat' : 'terminal',
+              executionHostId: row.executionHostId
+            },
+            pickerEntry
+          )
+        : {}
       const result = launchAgentInNewTabWithOutcome({
         requestId: createNonSecureContextUuid(),
         focusIntent: captureNativeChatComposerFocusIntent(),
@@ -92,15 +103,15 @@ export function useTabAgentMenuLaunch({
             }
           : {}),
         agent,
-        ...(draft
-          ? agentPickerFreshLaunchInputs(
-              draft,
-              {
-                surface: row.kind === 'chat' ? 'chat' : 'terminal',
-                executionHostId: row.executionHostId
-              },
-              pickerEntry
-            )
+        ...freshInputs,
+        ...(draft?.claudeAccountPin
+          ? {
+              claudeAccountPin: draft.claudeAccountPin,
+              chatSessionOptions: {
+                ...freshInputs.chatSessionOptions,
+                [CLAUDE_ACCOUNT_PIN_OPTION_ID]: draft.claudeAccountPin
+              }
+            }
           : {}),
         worktreeId,
         groupId,

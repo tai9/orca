@@ -1,5 +1,7 @@
 // Where a new bot runs: Computer and Agent side by side, in New bot and Import from another app.
 import React, { useEffect, useId, useRef } from 'react'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { AgentLaunchClaudeAccountRow } from '../agent/AgentLaunchClaudeAccountRow'
 import { Label } from '@/components/ui/label'
 import { botCreateDefaultUnavailableHint } from './bot-create-default-host'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -172,7 +174,14 @@ export function BotRunsOnPicker({
               model={model}
               choices={choices.length ? choices : [chosen]}
               value={setup}
-              onChange={onSetupChange}
+              onChange={(next, permissionPicked) =>
+                onSetupChange(
+                  next.agent === 'claude' && setup.claudeAccountPin
+                    ? { ...next, claudeAccountPin: setup.claudeAccountPin }
+                    : next,
+                  permissionPicked
+                )
+              }
               keptPermission={keptPermission}
               showChatDefaultHint={false}
               chatDefault={chatDefault}
@@ -214,6 +223,15 @@ export function BotRunsOnPicker({
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">{controls}</div>
+      {chosen === 'claude' && host.hostId === LOCAL_EXECUTION_HOST_ID ? (
+        <AgentLaunchClaudeAccountRow
+          pin={setup.claudeAccountPin}
+          onChange={(claudeAccountPin) => {
+            const { claudeAccountPin: _previous, ...rest } = setup
+            onSetupChange(claudeAccountPin ? { ...rest, claudeAccountPin } : rest)
+          }}
+        />
+      ) : null}
       <BotWslSetupCard
         state={setupState}
         onCancel={wslSetup.cancel}

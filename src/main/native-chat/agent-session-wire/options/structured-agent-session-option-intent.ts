@@ -1,4 +1,8 @@
 import {
+  CLAUDE_ACCOUNT_PIN_OPTION_ID,
+  isClaudeAccountPin
+} from '../../../../shared/agent-accounts/claude/claude-profile-routing'
+import {
   IN_PROCESS_OPTIONS_READER,
   type StructuredAgentSessionOptionsReader
 } from './structured-agent-session-resting-options'
@@ -26,6 +30,9 @@ function acceptsOptionPick(
   value: string
 ): boolean {
   const definition = agents.definition(provider)
+  if (key === CLAUDE_ACCOUNT_PIN_OPTION_ID) {
+    return provider === 'claude' && isClaudeAccountPin(value)
+  }
   return key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID
     ? definition !== null &&
         agentChatPermissionModes(provider) !== null &&
