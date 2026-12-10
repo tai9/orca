@@ -86,6 +86,7 @@ export function useNativeChatLinkClick(
       handleNativeChatWebLink(event, route.url, {
         worktreeId: context.worktreeId,
         sourceTabId: context.sourceTabId,
+        sourceFolder: context.pathBase ?? context.worktreePath,
         ...resolveNativeChatHttpLinkRouting(state, context.worktreeId, route.url),
         actionsEnabled: plainClickBehavior === 'actions',
         plainClickBehavior,
