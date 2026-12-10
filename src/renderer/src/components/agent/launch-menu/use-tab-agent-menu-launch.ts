@@ -107,8 +107,14 @@ export function useTabAgentMenuLaunch({
         ...(draft?.claudeAccountPin
           ? {
               claudeAccountPin: draft.claudeAccountPin,
+              // Why: chatSessionOptions is only set when chat differs from terminal; a chat
+              // launch otherwise reads sessionOptions, which this override would hide.
               chatSessionOptions: {
-                ...freshInputs.chatSessionOptions,
+                ...('chatSessionOptions' in freshInputs
+                  ? freshInputs.chatSessionOptions
+                  : 'sessionOptions' in freshInputs
+                    ? freshInputs.sessionOptions
+                    : {}),
                 [CLAUDE_ACCOUNT_PIN_OPTION_ID]: draft.claudeAccountPin
               }
             }

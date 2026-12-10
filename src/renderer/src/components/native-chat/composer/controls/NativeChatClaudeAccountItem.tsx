@@ -7,6 +7,9 @@ import { callStructuredAgentSession } from '@/runtime/native-chat/requests/struc
 import { getManagedAccountInlineLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
 import { CLAUDE_ACCOUNT_PIN_SYSTEM } from '../../../../../../shared/agent-accounts/claude/claude-profile-routing'
 
+const PIN_READ_ATTEMPTS = 6
+const PIN_READ_RETRY_MS = 300
+
 /** Which Claude account this local chat runs on: its own pin, else the status bar selection. */
 export function NativeChatClaudeAccountItem({
   sessionId,
@@ -16,7 +19,6 @@ export function NativeChatClaudeAccountItem({
   className: string
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const [pin, setPin] = useState<string | null | undefined>(undefined)
   const accounts = useAppStore((s) => s.settings?.claudeManagedAccounts)
   const selectedId = useAppStore(
     (s) =>
@@ -24,20 +26,45 @@ export function NativeChatClaudeAccountItem({
       s.settings?.activeClaudeManagedAccountId ??
       null
   )
+  // Why: a fresh chat's composer mounts before its session record exists, so the first reads
+  // can fail; each failure schedules another attempt before falling back to the selection.
+  // Keyed by session so another chat's read never shows here.
+  const [read, setRead] = useState<{ sessionId: string; attempt: number; pin?: string | null }>({
+    sessionId,
+    attempt: 0
+  })
+  const current = read.sessionId === sessionId ? read : { sessionId, attempt: 0 }
+  const attempt = current.attempt
+  const pin = current.pin
+  const settled = pin !== undefined
   useEffect(() => {
+    if (settled) {
+      return
+    }
     let live = true
-    setPin(undefined)
-    callStructuredAgentSession<{ pin: string | null }>(
-      { kind: 'local' },
-      'agentSession.claudeAccountPin',
-      { sessionId }
-    )
-      .then((result) => live && setPin(result.pin))
-      .catch(() => live && setPin(null))
+    const timer = setTimeout(() => {
+      callStructuredAgentSession<{ pin: string | null }>(
+        { kind: 'local' },
+        'agentSession.claudeAccountPin',
+        { sessionId }
+      )
+        .then((result) => live && setRead({ sessionId, attempt, pin: result.pin }))
+        .catch(() => {
+          if (!live) {
+            return
+          }
+          setRead(
+            attempt + 1 >= PIN_READ_ATTEMPTS
+              ? { sessionId, attempt, pin: null }
+              : { sessionId, attempt: attempt + 1 }
+          )
+        })
+    }, PIN_READ_RETRY_MS * attempt)
     return () => {
       live = false
+      clearTimeout(timer)
     }
-  }, [sessionId])
+  }, [sessionId, attempt, settled])
   if (pin === undefined) {
     return null
   }
