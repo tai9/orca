@@ -20,6 +20,7 @@ import { buildAiVaultResumeShellCommand } from '../../ai-vault/resume/ai-vault-r
 import { normalizeRuntimePathForComparison } from '../../file-access/cross-platform-path'
 import { parseWslUncPath } from '../../file-access/wsl-paths'
 import { dropRecordedAgentPermissionArgs } from '../permissions/tui-agent-permission-lift'
+import { withClaudeResumeConfigDir } from './claude-resume-config-dir'
 
 export function buildAgentResumeStartupPlan(args: {
   agent: ResumableTuiAgent
@@ -98,7 +99,16 @@ export function buildAgentResumeStartupPlan(args: {
   const suppressedCommand = suppression.args.length
     ? `${baseCommand.command} ${suppression.args.map((arg) => quoteStartupArg(arg, shell)).join(' ')}`
     : baseCommand.command
-  const resumeCommand = buildAgentResumeLaunchCommand(args.agent, suppressedCommand, argv, shell)
+  const agentResumeCommand = buildAgentResumeLaunchCommand(
+    args.agent,
+    suppressedCommand,
+    argv,
+    shell
+  )
+  const resumeCommand =
+    args.agent === 'claude'
+      ? withClaudeResumeConfigDir(agentResumeCommand, args.providerSession, shell)
+      : agentResumeCommand
   const env = suppression.env ? { ...args.agentEnv, ...suppression.env } : args.agentEnv
   const agentCwd = args.providerSession.cwd
   const launchCommand =

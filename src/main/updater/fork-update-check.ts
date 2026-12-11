@@ -1,5 +1,5 @@
 import { runProcess, spawnProcess } from '@orca/process-host'
-import { existsSync, mkdirSync, openSync } from 'node:fs'
+import { access, mkdir, open } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { dialog, type BrowserWindow } from 'electron'
@@ -58,18 +58,23 @@ export async function checkForkUpdate(
 }
 
 /** Starts the update script on its own; it builds, quits Orca, installs and reopens it. */
-export function startForkUpdateScript(repoDir: string): void {
-  mkdirSync(dirname(FORK_UPDATE_LOG), { recursive: true })
-  const log = openSync(FORK_UPDATE_LOG, 'a')
-  // Why detached: the script quits Orca, so it must not be tied to this process.
-  const child = spawnProcess({
-    program: '/bin/zsh',
-    args: [FORK_UPDATE_SCRIPT],
-    cwd: repoDir,
-    detached: true,
-    stdio: ['ignore', log, log]
-  })
-  child.unref()
+export async function startForkUpdateScript(repoDir: string): Promise<void> {
+  await mkdir(dirname(FORK_UPDATE_LOG), { recursive: true })
+  const logFile = await open(FORK_UPDATE_LOG, 'a')
+  try {
+    // Why detached: the script quits Orca, so it must not be tied to this process.
+    const child = spawnProcess({
+      program: '/bin/zsh',
+      args: [FORK_UPDATE_SCRIPT],
+      cwd: repoDir,
+      detached: true,
+      stdio: ['ignore', logFile.fd, logFile.fd]
+    })
+    child.unref()
+  } finally {
+    // The child holds its own copy of the descriptor.
+    await logFile.close()
+  }
 }
 
 /** The fork's "Check for Updates": compares this build with the fork's main and offers the update script. */
@@ -90,7 +95,12 @@ export async function runForkUpdateCheckFromMenu(deps: {
     return
   }
   deps.sendStatus({ state: 'idle' })
-  if (!existsSync(FORK_UPDATE_SCRIPT)) {
+  if (
+    !(await access(FORK_UPDATE_SCRIPT).then(
+      () => true,
+      () => false
+    ))
+  ) {
     deps.sendStatus({
       state: 'error',
       message: `${result.count} new commit(s), but ${FORK_UPDATE_SCRIPT} is missing.`,
@@ -118,6 +128,6 @@ export async function runForkUpdateCheckFromMenu(deps: {
     ? await dialog.showMessageBox(win, options)
     : await dialog.showMessageBox(options)
   if (response === 0) {
-    startForkUpdateScript(deps.repoDir)
+    await startForkUpdateScript(deps.repoDir)
   }
 }
