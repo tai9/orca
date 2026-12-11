@@ -225,7 +225,7 @@ export function BrowserToolbarMenu({
   ): Promise<boolean> => {
     if (!profileEnvironmentId) {
       // Persist the partition with the profile so stale renderer mirrors cannot weaken tab isolation.
-      switchBrowserTabProfile(workspaceId, profileId, partition)
+      switchBrowserTabProfile(workspaceId, profileId, partition, { rememberForWorkspace: true })
       return true
     }
     if (!serverPageId) {

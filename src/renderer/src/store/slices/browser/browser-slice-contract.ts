@@ -255,10 +255,12 @@ export type BrowserSlice = {
     session: WorkspaceSessionState,
     options?: WorkspaceSessionHydrationOptions
   ) => void
+  /** rememberForWorkspace: a person's tab-menu pick, which later tabs in that workspace open in. */
   switchBrowserTabProfile: (
     workspaceId: string,
     profileId: string | null,
-    sessionPartition?: string | null
+    sessionPartition?: string | null,
+    options?: { rememberForWorkspace?: boolean }
   ) => void
   browserSessionProfiles: BrowserSessionProfile[]
   browserSessionProfilesByHostId: Partial<Record<ExecutionHostId, BrowserSessionProfile[]>>

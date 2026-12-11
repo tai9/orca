@@ -4,13 +4,17 @@ import { findWorkspace } from '../pages/browser-page-records'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { sendBrowserLayoutCommand } from '../tabs/browser-layout-owner-commands'
 import { reconcileBrowserProfileGuests } from './browser-profile-guest-reconciliation'
+import { rememberBrowserTabProfilePick } from './browser-worktree-profile-pick'
 
 export function createBrowserProfileSwitchActions(
   set: BrowserSliceSet,
   get: BrowserSliceGet
 ): Pick<BrowserSlice, 'switchBrowserTabProfile'> {
   return {
-    switchBrowserTabProfile: (workspaceId, profileId, sessionPartition) => {
+    switchBrowserTabProfile: (workspaceId, profileId, sessionPartition, options) => {
+      if (options?.rememberForWorkspace) {
+        void rememberBrowserTabProfilePick(get, workspaceId, profileId)
+      }
       const switchHere = (): void => {
         set((s) => {
           for (const [worktreeId, tabs] of Object.entries(s.browserTabsByWorktree)) {

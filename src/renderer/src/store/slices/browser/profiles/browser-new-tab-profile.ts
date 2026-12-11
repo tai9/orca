@@ -22,13 +22,19 @@ import {
   type ManagedBrowserProfileOwner
 } from '../../../../../../shared/browser/profiles/browser-profile-scope'
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
+import { getWorktreeBrowserProfilePick } from './browser-worktree-profile-pick'
 
-/** Profile a new tab gets when its caller names none: the repo's pick, else the workspace's own under a repo or workspace scope, else the host default. */
+/** Profile a new tab gets when its caller names none: the workspace's last tab-menu pick, else the repo's pick, else the workspace's own under a repo or workspace scope, else the host default. */
 export function resolveNewBrowserTabProfile(
   state: AppState,
   worktreeId: string,
   hostId: ExecutionHostId
 ): NewBrowserTabProfile {
+  // Why first: switching a tab's profile is the latest, most specific choice for this workspace.
+  const pickedProfileId = getWorktreeBrowserProfilePick(state, worktreeId, hostId)
+  if (pickedProfileId !== undefined) {
+    return { sessionProfileId: pickedProfileId }
+  }
   const repoProfileId = getRepoBrowserProfileId(state, worktreeId, hostId)
   if (repoProfileId !== undefined) {
     return { sessionProfileId: repoProfileId }
