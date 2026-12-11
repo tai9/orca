@@ -1,5 +1,6 @@
 import { app } from 'electron'
-import { canSelfUpdate } from '../fork-self-update'
+import { canSelfUpdate, isForkBuild } from '../fork-self-update'
+import { runForkUpdateCheckFromMenu } from '../fork-update-check'
 import { isMacInstallRequested } from '../mac-install/updater-mac-install'
 import type { UpdateCheckOptions } from '../../../shared/updater/update-status-types'
 import type { ReleaseChannel } from '../../../shared/updater/release-channel'
@@ -26,6 +27,15 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
       return
     }
     if (!canSelfUpdate()) {
+      if (isForkBuild()) {
+        void runForkUpdateCheckFromMenu({
+          repoDir: typeof ORCA_FORK_REPO_DIR === 'string' ? ORCA_FORK_REPO_DIR : '',
+          buildCommit: ORCA_BUILD_COMMIT,
+          getMainWindow: this.getMainWindow,
+          sendStatus: (status) => this.sendStatus(status)
+        })
+        return
+      }
       this.sendStatus({ state: 'not-available', userInitiated: true })
       return
     }

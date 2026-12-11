@@ -11,3 +11,5 @@ declare const ORCA_DIAGNOSTICS_TOKEN_URL: string | null
 declare const ORCA_BUILD_COMMIT: string
 /** True only in tai9/orca fork builds; tests leave it undefined. */
 declare const ORCA_FORK_BUILD: boolean
+/** Fork builds: the repo they were built from, where Check for Updates looks for new commits. */
+declare const ORCA_FORK_REPO_DIR: string
