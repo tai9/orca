@@ -179,7 +179,7 @@ type ImageLoadHandlers = {
   onError: () => void
 }
 
-/** The editor pane's viewer: fit, click to zoom to actual size, and Alt-drag to pan. */
+/** The editor pane's viewer: fit, click to zoom to actual size, and drag to pan once zoomed in. */
 function FilledImage({
   previewSrc,
   filename,
@@ -196,7 +196,12 @@ function FilledImage({
   estimatedSize: string
 } & ImageLoadHandlers): JSX.Element {
   const t = useTranslate()
-  const panZoom = usePanZoomViewport({ content: imageSize, upscale: isVector, contain: true })
+  const panZoom = usePanZoomViewport({
+    content: imageSize,
+    upscale: isVector,
+    contain: true,
+    zoomedDragPans: true
+  })
   useViewerZoomCommands(panZoom, 'pane')
   const zoomPercent = Math.round(panZoom.scale * 100)
 
