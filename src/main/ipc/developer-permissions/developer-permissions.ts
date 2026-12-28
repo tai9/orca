@@ -63,7 +63,7 @@ function getAccessibilityStatus(): DeveloperPermissionStatus {
   return systemPreferences.isTrustedAccessibilityClient(false) ? 'granted' : 'unknown'
 }
 
-async function openPrivacyPane(id: DeveloperPermissionId): Promise<boolean> {
+export async function openPrivacyPane(id: DeveloperPermissionId): Promise<boolean> {
   const url = PRIVACY_PANE_URLS[id]
   if (!url) {
     await shell.openExternal(

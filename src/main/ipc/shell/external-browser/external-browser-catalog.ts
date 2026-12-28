@@ -1,6 +1,12 @@
 import { access, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { isSafeBrowserProfileDirectory } from '../../../browser/cookies/sources/browser-cookie-source-profiles'
+import {
+  readRememberedProfiles,
+  rememberProfiles,
+  type RememberedProfile
+} from './external-browser-profile-cache'
 import type { ExternalBrowserTarget } from '../../../../shared/shell/external-browser/external-browser-types'
 
 type ChromiumBrowser = { key: string; appName: string; dataDir: string }
@@ -49,6 +55,23 @@ function profileName(entry: unknown, dir: string): string {
   return typeof name === 'string' && name.trim() ? name : dir
 }
 
+function isAccessDenied(error: unknown): boolean {
+  return isRecord(error) && (error.code === 'EPERM' || error.code === 'EACCES')
+}
+
+function profileTarget(
+  browser: ChromiumBrowser,
+  { dir, name }: RememberedProfile
+): ResolvedExternalBrowserTarget {
+  return {
+    id: `chromium:${browser.key}:${dir}`,
+    browserName: browser.appName,
+    profileName: name,
+    appName: browser.appName,
+    profileDir: dir
+  }
+}
+
 async function readChromiumProfiles(
   browser: ChromiumBrowser
 ): Promise<ResolvedExternalBrowserTarget[]> {
@@ -69,17 +92,23 @@ async function readChromiumProfiles(
         )
       : []
     const dirs = [...order, ...Object.keys(cache).filter((dir) => !order.includes(dir))]
-    return dirs.map((dir) => ({
-      id: `chromium:${browser.key}:${dir}`,
+    const profiles = dirs.map((dir) => ({ dir, name: profileName(cache[dir], dir) }))
+    await rememberProfiles(browser.key, profiles)
+    return profiles.map((entry) => profileTarget(browser, entry))
+  } catch (error) {
+    const plain = {
+      id: `app:${browser.appName}`,
       browserName: browser.appName,
-      profileName: profileName(cache[dir], dir),
-      appName: browser.appName,
-      profileDir: dir
-    }))
-  } catch {
-    return [
-      { id: `app:${browser.appName}`, browserName: browser.appName, appName: browser.appName }
-    ]
+      appName: browser.appName
+    }
+    if (!isAccessDenied(error)) {
+      return [plain]
+    }
+    // Why: macOS drops an ad-hoc signed build's privacy grants on every update.
+    const remembered = await readRememberedProfiles(browser.key)
+    return remembered.length > 0
+      ? remembered.map((entry) => profileTarget(browser, entry))
+      : [{ ...plain, profilesBlocked: true }]
   }
 }
 
@@ -100,6 +129,25 @@ export async function listExternalBrowserTargets(): Promise<ResolvedExternalBrow
     appName
   }))
   return [...chromium.flat(), ...plain]
+}
+
+/** Resolves a remembered id; a profile whose browser is unreadable still launches by its directory. */
+export function resolveSavedTarget(
+  id: string,
+  targets: readonly ResolvedExternalBrowserTarget[]
+): ResolvedExternalBrowserTarget | null {
+  const listed = targets.find((target) => target.id === id)
+  if (listed) {
+    return listed
+  }
+  const [, key, dir] = /^chromium:([^:]+):(.+)$/.exec(id) ?? []
+  const browser = CHROMIUM_BROWSERS.find((entry) => entry.key === key)
+  const blocked = targets.some(
+    (target) => target.profilesBlocked && target.appName === browser?.appName
+  )
+  return browser && blocked && isSafeBrowserProfileDirectory(dir)
+    ? profileTarget(browser, { dir, name: dir })
+    : null
 }
 
 export async function findExternalBrowserTarget(

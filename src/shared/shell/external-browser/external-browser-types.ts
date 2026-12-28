@@ -8,6 +8,8 @@ export type ExternalBrowserTarget = {
   browserName: string
   /** Absent for browsers opened without a profile. */
   profileName?: string
+  /** macOS denied reading this browser's profiles, so only the browser itself is offered. */
+  profilesBlocked?: true
 }
 
 /** A folder's remembered browser; it also covers the folder's subfolders without their own rule. */

@@ -25866,7 +25866,9 @@
       "empty": "No folders yet. Links ask which browser to use.",
       "system": "System default browser",
       "remove": "Forget",
-      "saveFailed": "Couldn't save the folder's browser."
+      "saveFailed": "Couldn't save the folder's browser.",
+      "profilesBlocked": "macOS is hiding the profiles of {{browsers}}. Give Orca Full Disk Access, then restart Orca.",
+      "openFullDiskAccess": "Open Full Disk Access"
     }
   },
   "dashboardPopout": {

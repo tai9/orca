@@ -18,8 +18,10 @@ import {
   externalBrowserTargetLabel,
   findExternalBrowserTarget,
   listExternalBrowserTargets,
+  resolveSavedTarget,
   type ResolvedExternalBrowserTarget
 } from './external-browser-catalog'
+import { openPrivacyPane } from '../../developer-permissions/developer-permissions'
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
 import {
@@ -110,6 +112,25 @@ function pickTarget(
         { label: `Always use for “${folderName(folder)}”`, submenu: items(true) }
       )
     }
+    const blocked = targets.filter((target) => target.profilesBlocked)
+    if (blocked.length > 0) {
+      template.push(
+        { type: 'separator' },
+        {
+          label: `macOS is hiding ${blocked.map((target) => target.browserName).join(', ')} profiles`,
+          enabled: false
+        },
+        {
+          label: 'Allow Full Disk Access, then Restart Orca…',
+          click: () => {
+            settle(null)
+            void openPrivacyPane('full-disk-access').catch((error: unknown) =>
+              console.error('[external-browser] could not open privacy settings:', error)
+            )
+          }
+        }
+      )
+    }
     const window = BrowserWindow.fromWebContents(event.sender) ?? undefined
     Menu.buildFromTemplate(template).popup({
       window,
@@ -143,7 +164,7 @@ async function openUrlRouted(
       await launch(url, null)
       return 'opened'
     }
-    const saved = savedId ? targets.find((target) => target.id === savedId) : null
+    const saved = savedId ? resolveSavedTarget(savedId, targets) : null
     if (saved) {
       await launch(url, saved)
       return 'opened'
@@ -173,11 +194,14 @@ export function registerExternalBrowserHandlers(ipc: IpcHandleRegistrar): void {
     openUrlRouted(event, request)
   )
   ipc.handle('shell:listExternalBrowsers', async (): Promise<ExternalBrowserTarget[]> =>
-    (await listExternalBrowserTargets()).map(({ id, browserName, profileName }) => ({
-      id,
-      browserName,
-      profileName
-    }))
+    (await listExternalBrowserTargets()).map(
+      ({ id, browserName, profileName, profilesBlocked }) => ({
+        id,
+        browserName,
+        profileName,
+        profilesBlocked
+      })
+    )
   )
   ipc.handle('shell:listExternalBrowserFolderRules', (): Promise<ExternalBrowserFolderRule[]> =>
     listFolderExternalBrowserRules()

@@ -44,6 +44,12 @@ export function BrowserExternalBrowserFoldersSetting(): React.JSX.Element | null
     'components.BrowserExternalBrowserFoldersSetting.description',
     'Links opened outside Orca use the browser profile remembered for the folder they come from (a terminal’s current folder, or its workspace). A folder’s choice also covers its subfolders. Pick "Always use for…" in the browser menu to add one.'
   )
+  const blockedBrowsers = (targets ?? [])
+    .filter((target) => target.profilesBlocked)
+    .map((target) => target.browserName)
+    .join(', ')
+  const isListed = (id: string): boolean =>
+    id === SYSTEM_BROWSER_TARGET_ID || (targets ?? []).some((target) => target.id === id)
   const save = (folder: string, targetId: string | null): void => {
     setSaveFailed(false)
     void Promise.resolve(shellApi.setExternalBrowserFolderRule?.(folder, targetId))
@@ -63,6 +69,29 @@ export function BrowserExternalBrowserFoldersSetting(): React.JSX.Element | null
           <div className="text-sm font-semibold">{title}</div>
           <p className="text-xs text-muted-foreground">{description}</p>
         </div>
+        {blockedBrowsers ? (
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 text-xs text-muted-foreground">
+              {t(
+                'components.BrowserExternalBrowserFoldersSetting.profilesBlocked',
+                'macOS is hiding the profiles of {{browsers}}. Give Orca Full Disk Access, then restart Orca.',
+                { browsers: blockedBrowsers }
+              )}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                void window.api.developerPermissions.openSettings({ id: 'full-disk-access' })
+              }
+            >
+              {t(
+                'components.BrowserExternalBrowserFoldersSetting.openFullDiskAccess',
+                'Open Full Disk Access'
+              )}
+            </Button>
+          </div>
+        ) : null}
         {rules.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             {t(
@@ -93,6 +122,11 @@ export function BrowserExternalBrowserFoldersSetting(): React.JSX.Element | null
                         {targetLabel(target)}
                       </SelectItem>
                     ))}
+                    {isListed(rule.targetId) ? null : (
+                      <SelectItem value={rule.targetId}>
+                        {rule.targetId.split(':').at(-1)}
+                      </SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
                 <Button
