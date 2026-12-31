@@ -1,3 +1,4 @@
+import { isPinnedClaudeChat } from '../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 import { isLegacyAgentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { StructuredAgentSessionHost } from './structured-agent-session-host'
 
@@ -34,7 +35,7 @@ export async function releaseIdleChatsOnOtherAccount(
       const home = host.reads.childAccountHome(id, true)
       const running = starting.has(id) || (host.reads.agentRunning?.(id) ?? Boolean(home))
       // A chat pinned to an account keeps it whatever the selection is.
-      const pinned = Boolean(host.deps?.store.getRecord(id)?.claudeAccountPin)
+      const pinned = isPinnedClaudeChat(host.deps?.store.getRecord(id))
       if (host.reads.sessionAgent(id) !== agent || !running || pinned) {
         return
       }

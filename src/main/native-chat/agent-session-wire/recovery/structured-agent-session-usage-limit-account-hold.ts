@@ -1,3 +1,4 @@
+import { claudeChatPin } from '../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 import { isUnnamedAgyLogin } from '../../../antigravity/login/agy-login-key'
 import {
   isSignedOutReSignInMove,
@@ -131,7 +132,7 @@ export class UsageLimitAccountHolds {
       // WSL readings never reach this host, so a WSL launch keeps the cut's own reset.
       if (record && record.location.wslDistro === null) {
         // Off WSL a launch home follows the provider's selection, or the account the chat is pinned to.
-        const pin = record.claudeAccountPin
+        const pin = claudeChatPin(record)
         const target = JSON.stringify([binding.witness, record.provider, pin ?? null])
         const launch =
           this.launchHomes.get(target) ??

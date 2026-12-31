@@ -1,3 +1,4 @@
+import { claudeChatPin } from '../../../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import { runAsWslMovedChat } from '../../../../../wsl/host-lifecycle/wsl-moved-chat-scope'
 import {
@@ -166,7 +167,12 @@ export const STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS = [
     params: OptionsParams,
     handler: async (params, ctx) => {
       const host = await requireInstalledStructuredHost(ctx, params.sessionId)
-      return { pin: host.deps.store.getRecord(params.sessionId)?.claudeAccountPin ?? null }
+      const record = host.deps.store.getRecord(params.sessionId)
+      if (!record) {
+        // The chat is still being created; the caller asks again.
+        throw new Error('session_not_found')
+      }
+      return { pin: claudeChatPin(record) ?? null }
     }
   }),
   defineMethod({

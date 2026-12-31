@@ -11,6 +11,10 @@ import {
 import { assertStructuredAgentResolutionCurrent } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
 import { activeProviderContext } from '../../../../shared/agent-session/conversation-context/agent-session-provider-context'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
+import {
+  claudeChatPin,
+  pinnedClaudeFolder
+} from '../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { keptClaudeAgentAccountHome } from '../../relay/claude-kept-agent-account'
 import { claudeStructuredPermissionOptions } from './claude-structured-permission-options'
@@ -125,7 +129,7 @@ export function claudeStructuredLaunchPart(
     const { record } = basis
     const keptAccountHome = keptClaudeAgentAccountHome(record)
     const accountHome = keptAccountHome ?? requireLegacyAgentSessionAccountHome(record.accountHome)
-    const pin = record.claudeAccountPin
+    const pin = claudeChatPin(record)
     const router = getClaudeProfileRouter()
     const active = activeProviderContext(record)
     const head = active.head?.handle ?? null
@@ -251,7 +255,8 @@ export function claudeStructuredLaunchPart(
         baseEnv,
         accountHome.path,
         followDesktopSelection,
-        await preparePinnedClaudeAccount(router, pin)
+        await preparePinnedClaudeAccount(router, pin),
+        router && pin ? pinnedClaudeFolder(router, pin) : null
       ))
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.

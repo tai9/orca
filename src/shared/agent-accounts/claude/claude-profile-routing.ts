@@ -16,6 +16,8 @@ export const CLAUDE_PROFILE_SETUP_FAILED_MESSAGE =
 /** Pins one launch to a Claude account id, or `system` for System default, instead of the selection. */
 export const CLAUDE_ACCOUNT_PIN_ENV = 'ORCA_CLAUDE_ACCOUNT_PIN'
 export const CLAUDE_ACCOUNT_PIN_SYSTEM = 'system'
+/** Derived for a chat continued from the user's own config folder, e.g. an alias's; never saved. */
+export const CLAUDE_FOLDER_PIN_PREFIX = 'folder:'
 /** Wire option a chat create carries its pin in; the record stores it as `claudeAccountPin`. */
 export const CLAUDE_ACCOUNT_PIN_OPTION_ID = 'orcaClaudeAccount'
 

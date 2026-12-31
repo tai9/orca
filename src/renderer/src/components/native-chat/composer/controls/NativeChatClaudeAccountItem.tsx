@@ -5,9 +5,13 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { getManagedAccountInlineLabel } from '#shared/agent-accounts/managed-account-display-names'
-import { CLAUDE_ACCOUNT_PIN_SYSTEM } from '#shared/agent-accounts/claude/claude-profile-routing'
+import {
+  CLAUDE_ACCOUNT_PIN_SYSTEM,
+  CLAUDE_FOLDER_PIN_PREFIX
+} from '#shared/agent-accounts/claude/claude-profile-routing'
 
-const PIN_READ_ATTEMPTS = 6
+// About a minute: continuing a long conversation imports its history before the record exists.
+const PIN_READ_ATTEMPTS = 20
 const PIN_READ_RETRY_MS = 300
 
 /** Which Claude account this local chat runs on: its own pin, else the status bar selection. */
@@ -69,7 +73,9 @@ export function NativeChatClaudeAccountItem({
   const account = accountId ? accounts?.find((entry) => entry.id === accountId) : undefined
   const label = account
     ? getManagedAccountInlineLabel(account)
-    : t('accounts.cliLogin.name', '{{agent}} CLI login', { agent: 'Claude' })
+    : pin?.startsWith(CLAUDE_FOLDER_PIN_PREFIX)
+      ? pin.split(/[\\/]/).findLast(Boolean)
+      : t('accounts.cliLogin.name', '{{agent}} CLI login', { agent: 'Claude' })
   return (
     <Tooltip>
       <TooltipTrigger asChild>

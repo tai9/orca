@@ -66,15 +66,17 @@ export async function prepareClaudeLaunchAccount(
   env: Record<string, string>,
   recordHome: string,
   followDesktopSelection = false,
-  pinned: ClaudeRuntimeAuthPreparation | null = null
+  pinned: ClaudeRuntimeAuthPreparation | null = null,
+  ownFolder: string | null = null
 ): Promise<ClaudeAccountRecipe> {
   if (!router) {
     const home = followDesktopSelection ? defaultClaudeConfigDir(env) : recordHome
     return { route: 'system', home, configDir: env.CLAUDE_CONFIG_DIR ?? null }
   }
   const preparation = pinned ?? (await router.prepareLaunch())
-  const home =
-    preparation.provenance === 'system'
+  const home = ownFolder
+    ? ownFolder
+    : preparation.provenance === 'system'
       ? await resolveStructuredClaudeAccountHomePath({
           launchEnv: env,
           wslDistro: null,

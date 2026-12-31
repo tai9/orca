@@ -1,3 +1,4 @@
+import { claudeChatPin } from '../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 // Apply bot-level launch options to existing structured sessions using native chat's option path.
 import { isAgentSessionRefusalError } from '#shared/agent-session/failures/agent-session-wire-refusals'
 import {
@@ -287,7 +288,7 @@ export async function applyStructuredAgentSessionLaunchOptionsBatch(
   batch.deps.launchAccountHome = (r) => {
     const { executionHostId, wslDistro } = r.location
     const first = r.providerHandleChain.length === 0
-    const pin = r.claudeAccountPin
+    const pin = claudeChatPin(r)
     const key = JSON.stringify([r.provider, r.accountHome, executionHostId, wslDistro, first, pin])
     const home = homes.get(key) ?? context.deps.launchAccountHome?.(r) ?? Promise.resolve(null)
     homes.set(key, home)

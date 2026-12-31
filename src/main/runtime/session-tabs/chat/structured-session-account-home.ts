@@ -1,3 +1,4 @@
+import { claudeChatPin } from '../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 import * as codexLaunch from '../../../codex-accounts/runtime-home/routing/named-codex-launch-home'
 import type { TargetAccount } from '../../agent-session/launch/structured-agent-account-route'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
@@ -123,7 +124,7 @@ export class StructuredAgentAccountHomes {
       return null
     }
     const read = this.resolverFor(provider, '', beforeFirstTurn ? 'catalog' : purpose)
-    return (await read?.({ launchEnv, location }, undefined, record.claudeAccountPin)) ?? null
+    return (await read?.({ launchEnv, location }, undefined, claudeChatPin(record))) ?? null
   }
 
   /** This desktop selects the real System Default for Codex now: no managed account, and the
@@ -174,7 +175,7 @@ export class StructuredAgentAccountHomes {
         : undefined
     const launchEnv = this.host.launchEnv(provider, this.host.requireStore().getSettings())
     const home =
-      (await prepare?.({ launchEnv, location }, undefined, record.claudeAccountPin)) ?? null
+      (await prepare?.({ launchEnv, location }, undefined, claudeChatPin(record))) ?? null
     if (named) {
       return named.prepared(home)
     }

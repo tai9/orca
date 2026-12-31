@@ -1,7 +1,10 @@
 import { agentRequiredValueOptions } from '../../shared/agent-session/options/launch/agent-session-option-agent-args'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { getClaudeProfileRouter } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
+import {
+  getClaudeObservedConfigDirs,
+  getClaudeProfileRouter
+} from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { resolveSessionFilePath } from '../native-chat/session-file-resolver'
 import {
   directoryTranscriptImport,
@@ -16,7 +19,9 @@ const CLAUDE_TRANSCRIPT_IMPORT = directoryTranscriptImport({
   accountHomeCandidates: ({ selectedAccountHomePath }) => [
     selectedAccountHomePath,
     join(homedir(), '.claude'),
-    ...(getClaudeProfileRouter()?.accountHomes() ?? [])
+    ...(getClaudeProfileRouter()?.accountHomes() ?? []),
+    // The user's own folders, e.g. an alias that sets CLAUDE_CONFIG_DIR.
+    ...(getClaudeObservedConfigDirs()?.list() ?? [])
   ],
   findTranscript: ({ providerSessionId, store, workspaceCwd, strictErrors }) =>
     resolveSessionFilePath('claude', providerSessionId, {

@@ -1,3 +1,4 @@
+import { isPinnedClaudeChat } from '../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 // A new selected saved account reaches every chat of an agent whose saved accounts share one home
 // (agy's): idle ones stop now and start on it at their next send; one still running a turn
 // finishes that turn on its account and says so in the chat, in one note it revises as the
@@ -75,7 +76,7 @@ export async function moveChatsToSelectedAccount(
       const from =
         host.reads.sessionAgent(sessionId) === agent && host.reads.childAccountKey(sessionId)
       // No account selected when it launched: it ran on whatever login agy held, so nothing to name.
-      if (!from || host.deps.store.getRecord(sessionId)?.claudeAccountPin) {
+      if (!from || isPinnedClaudeChat(host.deps.store.getRecord(sessionId))) {
         return
       }
       const fence = host.deps.store.getRecord(sessionId)?.lease.runtimeFence ?? 0

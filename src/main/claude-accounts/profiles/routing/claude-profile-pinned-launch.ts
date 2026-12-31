@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import {
   CLAUDE_ACCOUNT_PIN_ENV,
   CLAUDE_ACCOUNT_PIN_SYSTEM,
+  CLAUDE_FOLDER_PIN_PREFIX,
   CLAUDE_INJECTED_CONFIG_DIR_ENV,
   CLAUDE_PROFILE_POINTER_ENV,
   CLAUDE_USER_CONFIG_DIR_ENV,
@@ -13,8 +14,53 @@ import { readUserClaudeConfigDirAsSet, type ClaudeProfileDescriptor } from '../c
 import type { ClaudeEnvPatch } from '../../runtime-auth/environment'
 import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
 import type { ClaudeAccountSelectionTarget } from '../../selection/runtime-selection'
-import { getClaudeProfileRouter } from './claude-profile-installed-router'
+import {
+  getClaudeObservedConfigDirs,
+  getClaudeProfileRouter
+} from './claude-profile-installed-router'
+import { isDirectory } from '../claude-profile-homes'
+import { claudeConfigFolderKey } from '#shared/agent-accounts/claude/claude-pane-account-folder'
+import { isLegacyAgentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import type { ClaudeProfileRouter } from './claude-profile-router'
+
+/** The folder a `folder:` pin names, while it is still one only the user's own launches use. */
+export function pinnedClaudeFolder(router: ClaudeProfileRouter, pin: string): string | null {
+  if (!pin.startsWith(CLAUDE_FOLDER_PIN_PREFIX)) {
+    return null
+  }
+  const folder = pin.slice(CLAUDE_FOLDER_PIN_PREFIX.length)
+  const isFolder = (other: string) => claudeConfigFolderKey(other) === claudeConfigFolderKey(folder)
+  return (getClaudeObservedConfigDirs()?.list() ?? []).some(isFolder) &&
+    ![router.systemDefaultHome(), join(router.userHome, '.claude'), ...router.accountHomes()].some(
+      isFolder
+    ) &&
+    isDirectory(folder)
+    ? folder
+    : null
+}
+
+/** What a chat always runs on: its chosen account, or the user's own folder its conversation lives in. */
+export function claudeChatPin(
+  record: Pick<AgentSessionRecord, 'provider' | 'location' | 'accountHome' | 'claudeAccountPin'>
+): string | undefined {
+  const router = getClaudeProfileRouter()
+  if (
+    record.claudeAccountPin ||
+    !router ||
+    record.provider !== 'claude' ||
+    record.location.wslDistro !== null ||
+    !isLegacyAgentSessionAccountHome(record.accountHome)
+  ) {
+    return record.claudeAccountPin
+  }
+  const pin = `${CLAUDE_FOLDER_PIN_PREFIX}${record.accountHome.path}`
+  return pinnedClaudeFolder(router, pin) ? pin : undefined
+}
+
+export function isPinnedClaudeChat(record: AgentSessionRecord | null | undefined): boolean {
+  return Boolean(record && claudeChatPin(record))
+}
 
 /** The profile a pinned launch runs: null is System default, undefined an unknown pin. */
 export function pinnedClaudeProfile(
@@ -68,6 +114,17 @@ export async function preparePinnedClaudeLaunch(
   router: ClaudeProfileRouter,
   pin: string
 ): Promise<ClaudeRuntimeAuthPreparation | null> {
+  const folder = pinnedClaudeFolder(router, pin)
+  if (folder) {
+    return {
+      configDir: folder,
+      runtime: 'host',
+      wslDistro: null,
+      wslLinuxConfigDir: null,
+      envPatch: { CLAUDE_CONFIG_DIR: folder },
+      provenance: 'system'
+    }
+  }
   const profile = pinnedClaudeProfile(router, pin)
   if (profile === undefined) {
     return null

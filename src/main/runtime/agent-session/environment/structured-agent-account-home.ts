@@ -3,7 +3,10 @@ import type { GlobalSettings } from '../../../../shared/settings/global-settings
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import { pinnedClaudeProfile } from '../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
+import {
+  pinnedClaudeFolder,
+  pinnedClaudeProfile
+} from '../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 import { claudeRoutedHomeAsync } from '../../../claude-accounts/profiles/routing/claude-profile-routed-home'
 import { normalizeCodexRuntimeSelection } from '../../../codex-accounts/account-management/runtime-selection'
 import {
@@ -33,6 +36,10 @@ export async function resolveStructuredClaudeAccountHomePath(
 ): Promise<string> {
   // Why only an account: System default keeps the launch-env and configured homes below.
   const router = deps.wslDistro ? undefined : getClaudeProfileRouter()
+  const folder = router && deps.pin ? pinnedClaudeFolder(router, deps.pin) : null
+  if (folder) {
+    return folder
+  }
   const pinned = router && deps.pin ? pinnedClaudeProfile(router, deps.pin) : undefined
   const accountHome =
     pinned !== undefined
