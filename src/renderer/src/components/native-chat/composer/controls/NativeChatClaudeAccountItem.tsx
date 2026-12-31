@@ -3,7 +3,7 @@ import { UserRound } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { ClaudeAccountIcon } from '../../../provider-accounts/ClaudeAccountIcon'
+import { ClaudeAccountIcon } from '@/components/agent/icons/ClaudeAccountIcon'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { getManagedAccountInlineLabel } from '#shared/agent-accounts/managed-account-display-names'
 import {

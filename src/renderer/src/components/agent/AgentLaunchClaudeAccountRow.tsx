@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { ClaudeAccountIcon } from '../provider-accounts/ClaudeAccountIcon'
+import { ClaudeAccountIcon } from './icons/ClaudeAccountIcon'
 import { getManagedAccountInlineLabel } from '#shared/agent-accounts/managed-account-display-names'
 import { CLAUDE_ACCOUNT_PIN_SYSTEM } from '#shared/agent-accounts/claude/claude-profile-routing'
 
