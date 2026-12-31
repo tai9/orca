@@ -16092,6 +16092,8 @@
           "middleClickAriaLabel": "Средний щелчок",
           "actionsLabelV2": "Показать действия",
           "openLinkLabel": "Открыть ссылку",
+          "openInOrcaLabel": "Открыть в Orca",
+          "openInOrcaHint": "{{chord}}+клик показывает действия.",
           "defaultBehaviorLabel": "Поведение по умолчанию"
         },
         "PluginConsentDialog": {

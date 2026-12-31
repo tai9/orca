@@ -15,6 +15,10 @@ import { useAppStore } from '../../../../store/index'
 import { routeNativeChatHref } from '../../../../../../shared/native-chat/file-access/native-chat-href-routing'
 import { resolveNativeChatFileLink } from './native-chat-file-link'
 import type { NativeChatFileLinkContext } from './native-chat-file-link-context'
+import {
+  isLinkActionsChord,
+  withoutAlternateShortcut
+} from '@/components/terminal-pane/links/gestures/terminal-link-click-behavior'
 import { nativeChatPlainLinkClickBehavior } from './native-chat-link-click-behavior'
 import { showFileOrcaBrowserOpenFailureToast } from '@/lib/files/open/native-chat-file-link-toasts'
 import { reportUnresolvedChatFileLink } from './wsl-moved-chat-host-access'
@@ -133,9 +137,13 @@ export function useNativeChatFileLinkClick(
       event.preventDefault()
       event.stopPropagation()
       const state = useAppStore.getState()
-      const behavior = isTerminalLinkActionActivation(event)
-        ? nativeChatPlainLinkClickBehavior(state.settings)
-        : 'open'
+      const plainClickBehavior = nativeChatPlainLinkClickBehavior(state.settings)
+      const asksWithChord = isLinkActionsChord(event, plainClickBehavior)
+      const behavior = asksWithChord
+        ? 'actions'
+        : isTerminalLinkActionActivation(event)
+          ? plainClickBehavior
+          : 'open'
       if (behavior === 'none') {
         return
       }
@@ -155,7 +163,7 @@ export function useNativeChatFileLinkClick(
       // A video opens where notes can be made on its frames; Shift keeps the default app.
       const opensInVideoNotes =
         videoPath !== null &&
-        !event.shiftKey &&
+        (asksWithChord || !event.shiftKey) &&
         !context.wslMove &&
         canOpenNativeChatVideoNotes(state, {
           absolutePath: videoPath,
@@ -171,7 +179,7 @@ export function useNativeChatFileLinkClick(
           anchor,
           openInEditor
         })
-      if (behavior === 'open' || !request) {
+      if (behavior !== 'actions' || !request) {
         if (!openVideo()) {
           openInEditor()
         }
@@ -184,16 +192,17 @@ export function useNativeChatFileLinkClick(
       }
       // A keyboard-activated link has no pointer position; anchor under the link instead.
       const keyboardAnchor = event.detail === 0 ? anchor.getBoundingClientRect() : null
+      const actions = withVideoPrimary(
+        nativeChatFileLinkActions(target, context),
+        opensInVideoNotes,
+        openVideo
+      )
       request({
         anchorX: keyboardAnchor?.left ?? event.clientX,
         anchorY: keyboardAnchor?.bottom ?? event.clientY,
         restoreFocus: () =>
           (anchor.isConnected ? anchor : rootRef?.current)?.focus({ preventScroll: true }),
-        ...withVideoPrimary(
-          nativeChatFileLinkActions(target, context),
-          opensInVideoNotes,
-          openVideo
-        )
+        ...(asksWithChord ? withoutAlternateShortcut(actions) : actions)
       })
     },
     [context, request, rootRef]

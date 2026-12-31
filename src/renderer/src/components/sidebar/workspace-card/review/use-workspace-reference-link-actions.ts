@@ -4,6 +4,7 @@ import { handleNativeChatWebLink } from '@/components/native-chat/links/actions/
 import { resolveNativeChatHttpLinkRouting } from '@/components/native-chat/links/actions/native-chat-link-target-actions'
 import { nativeChatPlainLinkClickBehavior } from '@/components/native-chat/links/actions/native-chat-link-click-behavior'
 import { isTerminalLinkDirectActivation } from '@/components/terminal-pane/links/gestures/terminal-link-activation'
+import { plainClickLinkDestinations } from '@/components/terminal-pane/links/gestures/terminal-link-click-behavior'
 import { httpLinkDirectClickDestination } from '@/lib/browser/navigation/http-link-destinations'
 import { useAppStore } from '@/store'
 import type { WorktreeCardDetailsHoverControl } from '../details/worktree-card-details-hover-state'
@@ -68,7 +69,7 @@ export function useWorkspaceReferenceLinkActions(
       ? 'system'
       : isTerminalLinkDirectActivation(event)
         ? httpLinkDirectClickDestination(routing.destinations, event.shiftKey)
-        : routing.destinations.primary
+        : plainClickLinkDestinations(event, plainClickBehavior, routing.destinations).primary
     if (destination === 'system') {
       holdOpenUntilRefocus()
     } else {

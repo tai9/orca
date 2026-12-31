@@ -21,6 +21,7 @@ import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { routeNativeChatHref } from '#shared/native-chat/file-access/native-chat-href-routing'
 import { resolveNativeChatFileLink } from '../../../native-chat/links/actions/native-chat-file-link'
 import type { NativeChatFileLinkContext } from '../../../native-chat/links/actions/native-chat-file-link-context'
+import { isLinkActionsChord } from '../../../terminal-pane/links/gestures/terminal-link-click-behavior'
 import { nativeChatPlainLinkClickBehavior } from '../../../native-chat/links/actions/native-chat-link-click-behavior'
 import {
   useNativeChatLinkActionRequest,
@@ -130,6 +131,11 @@ function botItemDirectLinkOpen(
   if (event.button !== 0 && event.button !== 1) {
     return 'none'
   }
+  if (
+    isLinkActionsChord(event, nativeChatPlainLinkClickBehavior(useAppStore.getState().settings))
+  ) {
+    return 'none'
+  }
   const route = routeNativeChatHref(href)
   if (route.kind === 'file') {
     if (!fileLinkContext) {
@@ -138,7 +144,7 @@ function botItemDirectLinkOpen(
     const behavior = isTerminalLinkActionActivation(event)
       ? nativeChatPlainLinkClickBehavior(useAppStore.getState().settings)
       : 'open'
-    if (behavior !== 'open') {
+    if (behavior !== 'open' && behavior !== 'orca') {
       return 'none'
     }
     return resolveNativeChatFileLink(href, fileLinkContext) ? 'immediate' : 'none'
@@ -161,7 +167,7 @@ function botItemDirectLinkOpen(
     }
     if (isTerminalLinkActionActivation(event)) {
       const behavior = nativeChatPlainLinkClickBehavior(useAppStore.getState().settings)
-      if (behavior === 'open') {
+      if (behavior === 'open' || behavior === 'orca') {
         return 'immediate'
       }
       if (behavior === 'actions') {

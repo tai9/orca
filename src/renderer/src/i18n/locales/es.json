@@ -15175,6 +15175,8 @@
           "middleClickAriaLabel": "clic medio",
           "actionsLabelV2": "Mostrar acciones",
           "openLinkLabel": "Abrir enlace",
+          "openInOrcaLabel": "Abrir en Orca",
+          "openInOrcaHint": "{{chord}}-clic muestra las acciones.",
           "defaultBehaviorLabel": "Usar comportamiento predeterminado"
         },
         "ReleaseChannelSection": {

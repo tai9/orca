@@ -15557,6 +15557,8 @@
           "middleClickAriaLabel": "Orta tık",
           "actionsLabelV2": "Eylemleri göster",
           "openLinkLabel": "Bağlantıyı aç",
+          "openInOrcaLabel": "Orca'da aç",
+          "openInOrcaHint": "{{chord}}+tıklama eylemleri gösterir.",
           "defaultBehaviorLabel": "Varsayılan davranışı kullan"
         },
         "PluginConsentDialog": {

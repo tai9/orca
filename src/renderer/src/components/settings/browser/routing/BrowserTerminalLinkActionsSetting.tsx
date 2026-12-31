@@ -68,6 +68,10 @@ export function BrowserTerminalLinkActionsSetting({
     'auto.components.settings.BrowserTerminalLinkActionsSetting.openLinkLabel',
     'Open link'
   )
+  const openInOrcaLabel = t(
+    'auto.components.settings.BrowserTerminalLinkActionsSetting.openInOrcaLabel',
+    'Open in Orca'
+  )
   const defaultBehaviorLabel = t(
     'auto.components.settings.BrowserTerminalLinkActionsSetting.defaultBehaviorLabel',
     'Use default behavior'
@@ -104,7 +108,15 @@ export function BrowserTerminalLinkActionsSetting({
           label={plainClickLabel}
           description={plainClickDescription}
           note={
-            behavior === 'none' ? (
+            behavior === 'orca' ? (
+              <p role="note" className="mt-1 select-text text-xs text-muted-foreground">
+                {t(
+                  'auto.components.settings.BrowserTerminalLinkActionsSetting.openInOrcaHint',
+                  '{{chord}}-click shows the actions.',
+                  { chord: isMac ? '⇧⌘' : 'Shift+Ctrl' }
+                )}
+              </p>
+            ) : behavior === 'none' ? (
               <p role="note" className="mt-1 select-text text-xs text-muted-foreground">
                 {plainClickNoneHint}
               </p>
@@ -121,6 +133,7 @@ export function BrowserTerminalLinkActionsSetting({
               options={[
                 { value: 'actions', label: actionsLabel },
                 { value: 'open', label: openLinkLabel },
+                { value: 'orca', label: openInOrcaLabel },
                 { value: 'none', label: plainClickNoneLabel }
               ]}
             />
@@ -131,7 +144,7 @@ export function BrowserTerminalLinkActionsSetting({
           label={middleClickLabel}
           description={middleClickDescription}
           control={
-            <SettingsSegmentedControl<TerminalLinkClickBehavior>
+            <SettingsSegmentedControl<Exclude<TerminalLinkClickBehavior, 'orca'>>
               value={settings.terminalUrlMiddleClickBehavior ?? 'open'}
               onChange={(value) => updateSettings({ terminalUrlMiddleClickBehavior: value })}
               ariaLabel={middleClickAriaLabel}

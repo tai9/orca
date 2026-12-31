@@ -15231,6 +15231,8 @@
           "middleClickAriaLabel": "Clic du milieu",
           "actionsLabelV2": "Afficher les actions",
           "openLinkLabel": "Ouvrir le lien",
+          "openInOrcaLabel": "Ouvrir dans Orca",
+          "openInOrcaHint": "{{chord}}-clic affiche les actions.",
           "defaultBehaviorLabel": "Comportement par défaut"
         },
         "PluginConsentDialog": {

@@ -3,7 +3,11 @@ import {
   isTerminalLinkActionActivation,
   isTerminalMiddleClickActivation
 } from './gestures/terminal-link-activation'
-import type { TerminalLinkClickBehavior } from './gestures/terminal-link-click-behavior'
+import {
+  isLinkActionsChord,
+  withoutAlternateShortcut,
+  type TerminalLinkClickBehavior
+} from './gestures/terminal-link-click-behavior'
 import type { HttpLinkSourceOwner } from '@/lib/browser/navigation/http-link-routing'
 import type { LinkActionRequest } from '@/components/link-actions/link-action-request'
 
@@ -36,10 +40,12 @@ export function requestTerminalLinkAction(
   context: TerminalLinkActionContext | null | undefined,
   { lookUpCopyValue, ...details }: LinkActionDetails
 ): boolean {
+  const asksWithChord = isLinkActionsChord(event, context?.plainClickBehavior)
   if (
     !event ||
     !context ||
     !(
+      asksWithChord ||
       (isTerminalLinkActionActivation(event) && context.plainClickBehavior !== 'none') ||
       (isTerminalMiddleClickActivation(event) && context.middleClickBehavior !== 'none')
     ) ||
@@ -48,12 +54,14 @@ export function requestTerminalLinkAction(
     return false
   }
 
-  if (!context.claimPtyMouse()) {
+  // A modifier click is already kept from the program on screen.
+  if (!asksWithChord && !context.claimPtyMouse()) {
     return false
   }
   event.preventDefault()
   const middleClick = isTerminalMiddleClickActivation(event)
-  if ((middleClick ? context.middleClickBehavior : context.plainClickBehavior) === 'open') {
+  const behavior = middleClick ? context.middleClickBehavior : context.plainClickBehavior
+  if (!asksWithChord && (behavior === 'open' || behavior === 'orca')) {
     context.focusTerminal()
     details.primary?.run()
     return true
@@ -62,7 +70,7 @@ export function requestTerminalLinkAction(
     return false
   }
   context.request({
-    ...details,
+    ...(asksWithChord ? withoutAlternateShortcut(details) : details),
     ...(lookUpCopyValue ? { pendingCopyValue: lookUpCopyValue() } : {}),
     paneId: context.paneId,
     anchorX: event.clientX,

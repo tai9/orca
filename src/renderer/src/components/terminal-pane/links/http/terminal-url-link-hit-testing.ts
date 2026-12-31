@@ -20,6 +20,10 @@ import {
   type HttpLinkRoutingPreferenceRequester
 } from '@/lib/browser/navigation/http-link-destinations'
 import {
+  isLinkActionsChord,
+  plainClickLinkDestinations
+} from '../gestures/terminal-link-click-behavior'
+import {
   requestTerminalLinkAction,
   type TerminalLinkActionContext
 } from '../terminal-link-action-request'
@@ -63,7 +67,8 @@ export function handleTerminalHttpLink(
   event: MouseEvent | undefined,
   deps: UrlLinkHitTestDeps
 ): boolean {
-  if (isTerminalHttpLinkActivation(event)) {
+  const plainClickBehavior = deps.linkActionContext?.plainClickBehavior
+  if (isTerminalHttpLinkActivation(event) && !isLinkActionsChord(event, plainClickBehavior)) {
     const forceDestination =
       deps.actionDestinations &&
       httpLinkDirectClickDestination(deps.actionDestinations, Boolean(event?.shiftKey))
@@ -79,7 +84,7 @@ export function handleTerminalHttpLink(
     destination: deps.actionDestination ?? url,
     kind: 'url',
     ...buildHttpLinkActions(
-      deps.actionDestinations,
+      plainClickLinkDestinations(event, plainClickBehavior, deps.actionDestinations),
       (destination) =>
         openRoutedHttpLink(url, { ...deps, modifierHeld: false, forceDestination: destination }),
       {

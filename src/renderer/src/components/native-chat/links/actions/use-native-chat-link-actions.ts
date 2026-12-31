@@ -117,7 +117,7 @@ function useNativeChatLinkClick(
         }
         event.preventDefault()
         const run = (): void => void openMailto(route.url).catch(() => undefined)
-        if (direct || behavior === 'open') {
+        if (direct || behavior !== 'actions') {
           run()
           return
         }

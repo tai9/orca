@@ -15568,6 +15568,8 @@
           "middleClickAriaLabel": "Middle click",
           "actionsLabelV2": "Show actions",
           "openLinkLabel": "Open link",
+          "openInOrcaLabel": "Open in Orca",
+          "openInOrcaHint": "{{chord}}-click shows the actions.",
           "defaultBehaviorLabel": "Use default behavior",
           "requireCmdClickForFilesLabel": "Require ⌘-click for files",
           "requireCtrlClickForFilesLabel": "Require Ctrl-click for files",

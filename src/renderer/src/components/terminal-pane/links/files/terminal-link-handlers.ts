@@ -27,6 +27,7 @@ import {
   type WrappedLogicalLine
 } from '#shared/terminal/links/wrapped-terminal-link-ranges'
 import { isTerminalLinkDirectActivation } from '../gestures/terminal-link-activation'
+import { isLinkActionsChord } from '../gestures/terminal-link-click-behavior'
 import { getTerminalBufferPositionForMouseEvent } from '../../input/pointer/terminal-mouse-buffer-position'
 import type { TerminalLinkActionContext } from '../terminal-link-action-request'
 import { handleTerminalFileLink } from './terminal-file-link-actions'
@@ -245,7 +246,10 @@ export function installFilePathLinkClickFallback(
 ): IDisposable {
   const mouseUpListenerOptions = { capture: true }
   const handleMouseUp = (event: MouseEvent): void => {
-    if (!isTerminalLinkDirectActivation(event)) {
+    if (
+      !isTerminalLinkDirectActivation(event) ||
+      isLinkActionsChord(event, deps.getLinkActionContext?.(paneId)?.plainClickBehavior)
+    ) {
       return
     }
 

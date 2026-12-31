@@ -137,7 +137,7 @@ const PORTABLE_SETTINGS = {
   terminalScopeHistoryByWorktree: setting('terminal.shellHistoryPerWorkspace', bool),
   terminalLinkClickBehavior: setting(
     'links.clickAction',
-    oneOf('terminalLinkClickBehavior')('actions', 'open', 'none'),
+    oneOf('terminalLinkClickBehavior')('actions', 'open', 'orca', 'none'),
     words(['actions', 'menu'])
   ),
   terminalUrlMiddleClickBehavior: setting(

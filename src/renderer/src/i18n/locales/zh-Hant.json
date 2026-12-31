@@ -15549,6 +15549,8 @@
           "middleClickAriaLabel": "中鍵點選",
           "actionsLabelV2": "顯示操作",
           "openLinkLabel": "開啟連結",
+          "openInOrcaLabel": "在 Orca 中開啟",
+          "openInOrcaHint": "{{chord}}+點擊顯示操作。",
           "defaultBehaviorLabel": "使用預設行為",
           "requireCmdClickForFilesLabel": "檔案需按住 ⌘ 點選",
           "requireCtrlClickForFilesLabel": "檔案需按住 Ctrl 點選",

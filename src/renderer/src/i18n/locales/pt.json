@@ -11829,6 +11829,8 @@
           "middleClickAriaLabel": "Clique do meio",
           "actionsLabelV2": "Mostrar ações",
           "openLinkLabel": "Abrir link",
+          "openInOrcaLabel": "Abrir no Orca",
+          "openInOrcaHint": "{{chord}}+clique mostra as ações.",
           "defaultBehaviorLabel": "Usar comportamento padrão"
         },
         "contrast": {

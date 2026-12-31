@@ -5,7 +5,11 @@ import { installTerminalLinkifierClickPriming } from '@/components/terminal-pane
 import { installTerminalLinkPointerGesture } from '@/components/terminal-pane/links/gestures/terminal-link-pointer-gesture'
 import { installTerminalLinkPtyMouseSuppression } from '@/components/terminal-pane/links/gestures/terminal-link-pty-mouse-suppression'
 import { requestTerminalLinkAction } from '@/components/terminal-pane/links/terminal-link-action-request'
-import { terminalLinkClickBehaviorFor } from '@/components/terminal-pane/links/gestures/terminal-link-click-behavior'
+import {
+  isLinkActionsChord,
+  plainClickLinkDestinations,
+  terminalLinkClickBehaviorFor
+} from '@/components/terminal-pane/links/gestures/terminal-link-click-behavior'
 import {
   isTerminalLinkActionActivation,
   isTerminalLinkDirectActivation
@@ -108,7 +112,13 @@ export function installDashboardPreviewLinkInteraction(
       return
     }
     let handled = false
-    if (isTerminalLinkDirectActivation(event)) {
+    const plainClickBehavior = terminalLinkClickBehaviorFor(deps.getSettings())
+    const plainDestination = plainClickLinkDestinations(
+      event,
+      plainClickBehavior,
+      actions.destinations
+    ).primary
+    if (isTerminalLinkDirectActivation(event) && !isLinkActionsChord(event, plainClickBehavior)) {
       event.preventDefault()
       actions.open(httpLinkDirectClickDestination(actions.destinations, event.shiftKey))
       handled = true
@@ -121,7 +131,7 @@ export function installDashboardPreviewLinkInteraction(
           claimPtyMouse: suppression.claimAction,
           request: deps.request,
           focusTerminal: () => terminal.focus(),
-          plainClickBehavior: terminalLinkClickBehaviorFor(deps.getSettings()),
+          plainClickBehavior,
           middleClickBehavior: 'none',
           sourceOwner: actions.owner
         },
@@ -129,7 +139,10 @@ export function installDashboardPreviewLinkInteraction(
           destination: uri,
           copyValue: uri,
           kind: 'url',
-          primary: actions.primary,
+          primary:
+            plainDestination === actions.destinations.primary
+              ? actions.primary
+              : { ...actions.primary, run: () => actions.open(plainDestination) },
           alternate: actions.alternate,
           secondaryActions: actions.secondaryActions
         }

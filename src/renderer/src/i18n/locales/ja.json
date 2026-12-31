@@ -14630,6 +14630,8 @@
           "middleClickAriaLabel": "中クリック",
           "actionsLabelV2": "操作を表示",
           "openLinkLabel": "リンクを開く",
+          "openInOrcaLabel": "Orca で開く",
+          "openInOrcaHint": "{{chord}}+クリックで操作を表示します。",
           "defaultBehaviorLabel": "既定の動作を使う"
         },
         "ReleaseChannelSection": {

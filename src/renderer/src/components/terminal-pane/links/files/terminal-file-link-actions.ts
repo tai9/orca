@@ -23,6 +23,7 @@ import {
   localHtmlFileDestinations
 } from '@/lib/files/open/local-html-file-destinations'
 import { isTerminalLinkDirectActivation } from '../gestures/terminal-link-activation'
+import { isLinkActionsChord } from '../gestures/terminal-link-click-behavior'
 import { requestTerminalLinkAction } from '../terminal-link-action-request'
 import type { TerminalLinkActionContext } from '../terminal-link-action-request'
 import { findPathFromTerminalCwd } from '@/lib/files/open/terminal-host-workspace-file'
@@ -85,7 +86,10 @@ export function handleTerminalFileLink(
   actionContext?: TerminalLinkActionContext | null,
   actionDestination?: string
 ): boolean {
-  if (isTerminalLinkDirectActivation(event)) {
+  if (
+    isTerminalLinkDirectActivation(event) &&
+    !isLinkActionsChord(event, actionContext?.plainClickBehavior)
+  ) {
     event?.preventDefault?.()
     openDetectedFilePath(filePath, line, column, {
       ...deps,

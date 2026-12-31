@@ -4,7 +4,12 @@ import {
   isTerminalLinkActionActivation,
   isTerminalLinkDirectActivation
 } from '@/components/terminal-pane/links/gestures/terminal-link-activation'
-import type { TerminalLinkClickBehavior } from '@/components/terminal-pane/links/gestures/terminal-link-click-behavior'
+import {
+  isLinkActionsChord,
+  plainClickLinkDestinations,
+  withoutAlternateShortcut,
+  type TerminalLinkClickBehavior
+} from '@/components/terminal-pane/links/gestures/terminal-link-click-behavior'
 import {
   buildHttpLinkActions,
   httpLinkDirectClickDestination,
@@ -79,36 +84,38 @@ export function handleNativeChatWebLink(
   const open = (destination: HttpLinkDestination | undefined): void =>
     openNativeChatWebLink(url, deps, destination)
 
-  if (isTerminalLinkDirectActivation(event)) {
+  const asksWithChord = isLinkActionsChord(event, deps.plainClickBehavior)
+  if (!asksWithChord && isTerminalLinkDirectActivation(event)) {
     event.preventDefault()
     open(httpLinkDirectClickDestination(deps.destinations, event.shiftKey))
     return true
   }
-  if (!isTerminalLinkActionActivation(event)) {
+  if (!asksWithChord && !isTerminalLinkActionActivation(event)) {
     return false
   }
 
-  if (!deps.actionsEnabled) {
+  if (!asksWithChord && !deps.actionsEnabled) {
     if (deps.plainClickBehavior === 'none') {
       return false
     }
     event.preventDefault()
-    open(deps.destinations.primary)
+    open(plainClickLinkDestinations(event, deps.plainClickBehavior, deps.destinations).primary)
     return true
   }
   event.preventDefault()
   const keyboardAnchor = event.detail === 0 ? event.currentTarget?.getBoundingClientRect() : null
+  const actions = buildHttpLinkActions(deps.destinations, open, {
+    ...deps,
+    url,
+    openInSourceGroup: () => openNativeChatWebLink(url, deps, 'orca', true)
+  })
   deps.request({
     anchorX: keyboardAnchor?.left ?? event.clientX,
     anchorY: keyboardAnchor?.bottom ?? event.clientY,
     destination: url,
     kind: 'url',
     restoreFocus: deps.restoreFocus,
-    ...buildHttpLinkActions(deps.destinations, open, {
-      ...deps,
-      url,
-      openInSourceGroup: () => openNativeChatWebLink(url, deps, 'orca', true)
-    })
+    ...(asksWithChord ? withoutAlternateShortcut(actions) : actions)
   })
   return true
 }

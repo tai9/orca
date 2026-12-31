@@ -203,8 +203,8 @@ export type GlobalSettings = GlobalSettingsBase & {
   openLinksInAppModifierInverts?: boolean
   /** Show link actions on plain click in the terminal and chat; off restores modifier-click-only terminal links. */
   terminalLinkActionPopoverEnabled?: boolean
-  /** Plain-click behavior for terminal links; optional for profiles saved before this setting existed. */
-  terminalLinkClickBehavior?: 'actions' | 'open' | 'none'
+  /** Plain-click behavior for links; 'orca' moves the actions to Shift+Mod+click; optional for profiles saved before this setting existed. */
+  terminalLinkClickBehavior?: 'actions' | 'open' | 'orca' | 'none'
   /** Middle mouse URL behavior; defaults to opening the primary routed destination. */
   terminalUrlMiddleClickBehavior?: 'open' | 'actions' | 'none'
   /** Resume interrupted chats on restart and recover active terminal agents after a host reboot. */

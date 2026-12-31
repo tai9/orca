@@ -14682,6 +14682,8 @@
           "middleClickAriaLabel": "가운데 클릭",
           "actionsLabelV2": "동작 메뉴 표시",
           "openLinkLabel": "링크 열기",
+          "openInOrcaLabel": "Orca에서 열기",
+          "openInOrcaHint": "{{chord}}+클릭하면 동작 메뉴가 표시됩니다.",
           "defaultBehaviorLabel": "기본 동작 사용",
           "requireCmdClickForFilesLabel": "파일을 열려면 ⌘+클릭 필요",
           "requireCtrlClickForFilesLabel": "파일을 열려면 Ctrl+클릭 필요",

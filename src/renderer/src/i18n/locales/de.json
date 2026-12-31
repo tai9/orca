@@ -15554,6 +15554,8 @@
           "middleClickAriaLabel": "Mittelklick",
           "actionsLabelV2": "Aktionen anzeigen",
           "openLinkLabel": "Link öffnen",
+          "openInOrcaLabel": "In Orca öffnen",
+          "openInOrcaHint": "{{chord}}-Klick zeigt die Aktionen.",
           "defaultBehaviorLabel": "Standardverhalten verwenden"
         },
         "PluginConsentDialog": {
