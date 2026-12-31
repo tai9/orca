@@ -1,9 +1,10 @@
 import { posix, win32 } from 'node:path'
 import {
+  foldDarwinPrivateTmp,
   isPosixAbsolutePath,
   isWindowsAbsolutePathLike
-} from '../../../../shared/file-access/cross-platform-path'
-import { foldWslUncPathCaseInsensitiveParts } from '../../../../shared/file-access/wsl-paths'
+} from '#shared/file-access/cross-platform-path'
+import { foldWslUncPathCaseInsensitiveParts } from '#shared/file-access/wsl-paths'
 import type { GitWorktreeExecOptions } from '../worktree-operation-options'
 import { translateWslOutputPaths } from '../../command-runner/host-routing/wsl-path-translation'
 
@@ -60,13 +61,7 @@ function canonicalPosixPath(pathValue: string, platform: NodeJS.Platform): strin
   const normalized = isAlreadyNormalizedPosixAbsolutePath(pathValue)
     ? pathValue
     : posix.resolve(pathValue)
-  if (platform !== 'darwin') {
-    return normalized
-  }
-  if (normalized === '/private/tmp') {
-    return '/tmp'
-  }
-  return normalized.startsWith('/private/tmp/') ? normalized.slice('/private'.length) : normalized
+  return foldDarwinPrivateTmp(normalized, platform)
 }
 
 /** Normalize WSL UNC paths on every host, folding only the Windows-insensitive parts. */

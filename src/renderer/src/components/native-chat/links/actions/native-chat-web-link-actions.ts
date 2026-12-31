@@ -14,6 +14,8 @@ import {
 } from '@/lib/browser/navigation/http-link-destinations'
 import type { HttpLinkSourceOwner } from '@/lib/browser/navigation/http-link-routing'
 import { noteExternalBrowserSourceFolder } from '@/lib/browser/navigation/http-link-external-browser'
+import { beginLinkOpenRequest } from '@/lib/links/link-open-request'
+import type { NativeChatFileLinkContext } from './native-chat-file-link-context'
 
 export type NativeChatWebLinkDeps = {
   worktreeId: string
@@ -21,6 +23,7 @@ export type NativeChatWebLinkDeps = {
   sourceOwner: HttpLinkSourceOwner
   /** The chat's folder; a system-browser open picks and remembers its browser by it. */
   sourceFolder?: string | null
+  openWebInOwnerWindow?: NativeChatFileLinkContext['openWebInOwnerWindow']
   destinations: HttpLinkActionDestinations
   /** Off: a plain click opens the routed destination outright, as it did before actions existed. */
   actionsEnabled: boolean
@@ -41,10 +44,17 @@ type ChatLinkMouseEvent = Pick<
 
 export function openNativeChatWebLink(
   url: string,
-  deps: Pick<NativeChatWebLinkDeps, 'worktreeId' | 'sourceOwner' | 'sourceTabId' | 'sourceFolder'>,
+  deps: Pick<
+    NativeChatWebLinkDeps,
+    'worktreeId' | 'sourceOwner' | 'sourceTabId' | 'sourceFolder' | 'openWebInOwnerWindow'
+  >,
   destination: HttpLinkDestination | undefined,
   openInSourceGroup = false
 ): void {
+  if (destination === 'orca' && !openInSourceGroup && deps.openWebInOwnerWindow?.(url)) {
+    beginLinkOpenRequest()
+    return
+  }
   // Why: a chat's workspace id may carry no folder (floating, folder workspaces), so say it here.
   // An in-app open never reaches the system browser, so it must not leave a folder for a later one.
   if (destination !== 'orca') {

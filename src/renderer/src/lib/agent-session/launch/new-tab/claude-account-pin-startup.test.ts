@@ -22,7 +22,7 @@ it('keeps the pinned account through a restore', () => {
     cmdOverrides: {},
     platform: 'darwin',
     shell: 'posix',
-    ...resolveResumeLaunchRecipe(pinned.launchConfig, 'claude', null)
+    ...resolveResumeLaunchRecipe(pinned.launchConfig, 'claude', null, {})
   })
   expect(restored?.env?.[CLAUDE_ACCOUNT_PIN_ENV]).toBe('acct-1')
   expect(restored?.launchConfig.agentEnv[CLAUDE_ACCOUNT_PIN_ENV]).toBe('acct-1')

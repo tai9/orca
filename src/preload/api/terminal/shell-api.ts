@@ -36,12 +36,15 @@ export type ShellApi = {
   listExternalBrowsers?: () => Promise<ExternalBrowserTarget[]>
   listExternalBrowserFolderRules?: () => Promise<ExternalBrowserFolderRule[]>
   setExternalBrowserFolderRule?: (folder: string, targetId: string | null) => Promise<void>
+  /** Desktop only: hands a validated mailto: URL to the mail app. */
+  openMailto?: (url: string) => Promise<void>
   /** Desktop only: opens a forward's local URL, choosing 127.0.0.1 when another app holds [::1]. */
   openForwardedUrl?: (request: ForwardedUrlOpenRequest) => Promise<ForwardedUrlOpenResult>
   openFilePath: (
     path: string,
     ownerHostId: ExecutionHostId,
-    location?: RuntimeFileOpenPosition
+    location?: RuntimeFileOpenPosition,
+    htmlHash?: string
   ) => Promise<boolean>
   openFileUri: (uri: string, ownerHostId: ExecutionHostId) => Promise<ShellOpenFileResult>
   pathsExist?: (paths: string[]) => Promise<ShellPathExistence[]>

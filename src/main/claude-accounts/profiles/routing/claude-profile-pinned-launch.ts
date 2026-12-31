@@ -50,7 +50,7 @@ export async function pinnedClaudeTerminalEnv(
   const home = profile?.home ?? ''
   await publishPointer(pointer, home)
   if (profile) {
-    router.setUpInBackground(profile)
+    router.setup.setUpInBackground(profile)
   }
   const userConfigDir = readUserClaudeConfigDirAsSet(router.env)
   return {
@@ -69,7 +69,7 @@ export async function preparePinnedClaudeLaunch(
   if (profile === undefined) {
     return null
   }
-  await (profile ? router.prepareAccount(profile.accountId) : router.envReady)
+  await (profile ? router.prepareAccount(profile.accountId, 'launch') : router.envReady)
   const envPatch = await pinnedClaudeTerminalEnv(router, pin)
   if (!envPatch) {
     return null

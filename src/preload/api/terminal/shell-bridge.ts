@@ -51,14 +51,18 @@ export const shellApi = {
   setExternalBrowserFolderRule: (folder: string, targetId: string | null): Promise<void> =>
     ipcRenderer.invoke('shell:setExternalBrowserFolderRule', folder, targetId),
 
+  openMailto: (url: string): Promise<void> => ipcRenderer.invoke('shell:openMailto', url),
+
   openForwardedUrl: (request: ForwardedUrlOpenRequest): Promise<ForwardedUrlOpenResult> =>
     ipcRenderer.invoke('shell:openForwardedUrl', request),
 
   openFilePath: (
     path: string,
     ownerHostId: ExecutionHostId,
-    location?: RuntimeFileOpenPosition
-  ): Promise<boolean> => ipcRenderer.invoke('shell:openFilePath', path, ownerHostId, location),
+    location?: RuntimeFileOpenPosition,
+    htmlHash?: string
+  ): Promise<boolean> =>
+    ipcRenderer.invoke('shell:openFilePath', path, ownerHostId, location, htmlHash),
 
   openFileUri: (uri: string, ownerHostId: ExecutionHostId): Promise<ShellOpenFileResult> =>
     ipcRenderer.invoke('shell:openFileUri', uri, ownerHostId),

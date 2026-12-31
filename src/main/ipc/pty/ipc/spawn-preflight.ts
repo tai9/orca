@@ -3,18 +3,19 @@ import {
   withClaudeProfileTerminalEnv,
   withPinnedClaudeTerminalEnv
 } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
+import { customCliNamesClaudeFolder } from '../../../claude-accounts/runtime-auth/pane-launch-account'
 import { mintPtySessionId } from '../../../daemon/sessions/pty-session-id'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
 import {
   isClaudeLaunchCommand,
   recoverFreshSpawnProviderRouting,
   routesFreshSpawnsToLocalProvider
-} from '../host-env/fresh-spawn-routing'
-import { getProvider } from '../provider/registry'
-import { resolvePtySpawnStartupTarget } from '../host-env/spawn-startup-target'
+} from '../../../pty/host-env/fresh-spawn-routing'
+import { getProvider } from '../../../providers/pty/registry'
+import { resolvePtySpawnStartupTarget } from '../../../pty/host-env/spawn-startup-target'
 import type { PtyIpcSpawnState } from './spawn-state'
-import { localPtySpawnCwd } from '../host-env/spawn-cwd'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { localPtySpawnCwd } from '../../../pty/host-env/spawn-cwd'
+import { getConnectionExecutionHostId } from '#shared/execution-host/execution-host'
 
 export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promise<void> {
   const args = ctx.args
@@ -43,7 +44,7 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
       args.connectionId
     )
     if (admission) {
-      await admission
+      ctx.startAdmission = await admission
     }
   }
   ctx.spawnTiming.mark('stable_adoption_setup')
@@ -58,7 +59,7 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
       args.connectionId
     )
     if (admission) {
-      await admission
+      ctx.startAdmission = await admission
     }
   }
   const freshSpawnRecovery = ctx.preAdoptedStablePane
@@ -106,7 +107,9 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
             wslPassiveRestore: true,
             sessionId: ctx.effectiveSessionId,
             isNewSession: ctx.ownsNewIncarnation,
-            attachOnly: args.attachOnlyView === true
+            attachOnly: args.attachOnlyView === true,
+            // A restored pane's fresh start reattaches nothing; its new `wsl.exe` boots the distro too.
+            ...(args.sessionId === undefined ? { wslBackgroundStart: true } : {})
           }
         }
       : {})
@@ -122,14 +125,18 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
   ctx.wslHoldReadAnchor = target.wslHoldReadAnchor
   ctx.codexSelectionTarget = target.codexSelectionTarget
   ctx.spawnTiming.mark('preflight')
-  args.env = withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
-  args.env = await withPinnedClaudeTerminalEnv(args.env, ctx.codexSelectionTarget)
-  const pinnedClaudeAuth = ctx.isClaudeLaunch
+  const namesClaudeFolder = customCliNamesClaudeFolder(args.env, ctx.codexSelectionTarget)
+  if (!namesClaudeFolder) {
+    args.env = withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
+    args.env = await withPinnedClaudeTerminalEnv(args.env, ctx.codexSelectionTarget)
+  }
+  const followsAccount = ctx.isClaudeLaunch && !namesClaudeFolder
+  const pinnedClaudeAuth = followsAccount
     ? await preparePinnedClaudeAuth(args.env, ctx.codexSelectionTarget)
     : null
   ctx.claudeAuth =
     pinnedClaudeAuth ??
-    (ctx.isClaudeLaunch && ctx.deps.prepareClaudeAuth
+    (followsAccount && ctx.deps.prepareClaudeAuth
       ? await ctx.deps.prepareClaudeAuth(ctx.codexSelectionTarget)
       : null)
   ctx.spawnTiming.mark('auth')
