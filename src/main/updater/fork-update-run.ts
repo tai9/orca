@@ -1,4 +1,5 @@
 import { spawnProcess } from '@orca/process-host'
+import { watch } from 'node:fs'
 import { mkdir, open, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -8,7 +9,6 @@ import type { ForkBuild, ForkBuildStage, UpdateStatus } from '#shared/updater/up
 
 export const FORK_UPDATE_SCRIPT = join(homedir(), 'orca-fork-update.sh')
 const FORK_UPDATE_LOG = join(homedir(), 'Library', 'Logs', 'orca-fork-update.log')
-const POLL_MS = 1_000
 
 type SendStatus = (status: UpdateStatus) => void
 type ReadyBuild = { repoDir: string; commit: string; forkBuild: ForkBuild }
@@ -55,6 +55,28 @@ export function offerBuiltForkUpdate(sendStatus: SendStatus): void {
   }
 }
 
+/** Reads the log as it grows, one read at a time however fast the build writes. */
+function followLog(readLog: () => Promise<string>, onLog: (log: string) => void): () => void {
+  let reading = false
+  let grew = false
+  const read = async (): Promise<void> => {
+    grew = true
+    if (reading) {
+      return
+    }
+    reading = true
+    while (grew) {
+      grew = false
+      await readLog().then(onLog, () => {})
+    }
+    reading = false
+  }
+  const watcher = watch(FORK_UPDATE_LOG, () => void read())
+  // Losing the watch only freezes the step shown; the build still reports its end.
+  watcher.on('error', () => watcher.close())
+  return () => watcher.close()
+}
+
 type ScriptEnd = { ok: boolean; log: string }
 
 /** Runs one half of the update script; it logs to a file because installing outlives this process. */
@@ -89,7 +111,7 @@ async function runScript(
       }
     }
   }
-  const poll = onLog ? setInterval(() => void readLog().then(onLog, () => {}), POLL_MS) : undefined
+  const stopFollowing = onLog ? followLog(readLog, onLog) : undefined
   // Only a build is watched; an install must outlive the quit it causes.
   if (onLog) {
     app.once('will-quit', stop)
@@ -98,7 +120,7 @@ async function runScript(
     const ok = await ended
     return { ok, log: await readLog() }
   } finally {
-    clearInterval(poll)
+    stopFollowing?.()
     app.off('will-quit', stop)
     await logFile.close()
   }

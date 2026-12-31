@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import {
   FORK_BUILD_STAGES,
   type ForkBuild,
@@ -46,10 +47,10 @@ function BuildSteps({ build }: { build: ForkBuild }): React.JSX.Element {
 
 function Elapsed({ since }: { since: number }): React.JSX.Element {
   const [now, setNow] = useState(Date.now)
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1_000)
-    return () => window.clearInterval(timer)
-  }, [])
+  useEffect(
+    () => installWindowVisibilityInterval({ run: () => setNow(Date.now()), intervalMs: 1_000 }),
+    []
+  )
   const seconds = Math.max(0, Math.floor((now - since) / 1_000))
   return (
     // The card is a live region; a ticking clock must not be read out.
