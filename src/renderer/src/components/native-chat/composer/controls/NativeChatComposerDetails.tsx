@@ -11,16 +11,29 @@ export function useWorkspaceProps(
   isWorking: boolean
 ): WorkspaceProps {
   const structured = transport !== undefined
-  const { worktreeId, runtimeEnvironmentId, pendingCreationId } = transport ?? {}
+  const { worktreeId, runtimeEnvironmentId, pendingCreationId, sessionId } = transport ?? {}
   return useMemo(
     () => ({
       terminalTabId,
       isWorking,
       structuredTransport: structured
-        ? { worktreeId, runtimeEnvironmentId: runtimeEnvironmentId ?? null, pendingCreationId }
+        ? {
+            worktreeId,
+            runtimeEnvironmentId: runtimeEnvironmentId ?? null,
+            pendingCreationId,
+            sessionId
+          }
         : undefined
     }),
-    [terminalTabId, isWorking, structured, worktreeId, runtimeEnvironmentId, pendingCreationId]
+    [
+      terminalTabId,
+      isWorking,
+      structured,
+      worktreeId,
+      runtimeEnvironmentId,
+      pendingCreationId,
+      sessionId
+    ]
   )
 }
 
