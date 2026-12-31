@@ -30316,6 +30316,7 @@
     "title": "Tamamen çık",
     "message": "Tüm terminal oturumları durdurulup Orca'dan çıkılsın mı?",
     "detail": "Orca tüm terminal sekmelerini kapatır, bu oturumları ve terminallerde çalışan ajanları durdurur, ardından çıkar. Yalnızca Çık seçildiğinde oturumlar çalışmaya devam eder ve Orca bir sonraki açılışta yeniden bağlanır. Uzak sunuculardaki terminal oturumları orada çalışmaya devam edebilir. Terminaldeki kaydedilmemiş çalışmalar kaybolur ve kapatılan sekmeler bir sonraki açılışta geri gelmez. Bu işlem geri alınamaz.",
+    "keepsTabsDetail": "Orca, terminallerde çalışan ajanlar dahil tüm terminal oturumlarını durdurur, ardından çıkar. Sekmeleriniz bir sonraki açılışta geri gelir ve ajanlar konuşmalarına devam eder. Terminalde hâlâ çalışan komutlar kaybolur. Yalnızca Çık seçildiğinde her şey çalışmaya devam eder. Uzak sunuculardaki terminal oturumları orada çalışmaya devam edebilir.",
     "failed": "Tüm terminal oturumları durdurulamadığı için Orca açık kaldı.",
     "stopping": "Terminal oturumları durduruluyor, ardından çıkılacak…",
     "ok": "Tamam",

@@ -2532,6 +2532,7 @@
     "quitAndStopAllSessions.cancel",
     "quitAndStopAllSessions.confirm",
     "quitAndStopAllSessions.detail",
+    "quitAndStopAllSessions.keepsTabsDetail",
     "quitAndStopAllSessions.message",
     "quitAndStopAllSessions.ok",
     "quitAndStopAllSessions.title",

@@ -83,6 +83,8 @@ export const mainProcessState = {
   pendingOpenMainView: createWebContentsTimedIntent<OpenInMainWindowRequest>(),
   // Why: a confirmed Quit Completely can open the window; its renderer pulls this one-shot on mount.
   pendingQuitAndStopAllSessions: createWebContentsTimedFlag(),
+  /** Quit Completely was confirmed; a vetoed quit clears it. */
+  stopTerminalsOnQuit: false,
   deepLinks: new DeepLinkState(),
   pluginInstallLinks: new PluginInstallLinkState(),
   // Buffer OS Open With before any renderer listener exists.

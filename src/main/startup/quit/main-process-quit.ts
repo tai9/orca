@@ -55,6 +55,7 @@ let daemonDisconnectDone = false
 export function abortMainProcessQuit(): void {
   clearHostQuitPending()
   state.isQuitting = false
+  state.stopTerminalsOnQuit = false
   quitAttemptCoordinator.abortAttempt()
   clearExpectedRendererReload()
   appWindowList.resumeAfterQuitAborted()
@@ -233,6 +234,7 @@ function installWillQuitHandler(): void {
                 ]
               },
               isDevParentShutdown: isDevParentShutdownRequested,
+              stopsTerminals: state.stopTerminalsOnQuit && !updateQuitInProgress,
               installOnQuitRecorded
             }
           )

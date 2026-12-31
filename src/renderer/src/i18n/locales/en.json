@@ -30806,6 +30806,7 @@
     "title": "Quit Completely",
     "message": "Stop all terminal sessions and quit Orca?",
     "detail": "Orca closes every terminal tab and stops its session, including agents running in terminals, then quits. Plain Quit keeps them running so Orca reattaches on next launch. Terminal sessions on remote hosts may keep running there. Unsaved terminal work is lost, and the closed tabs don't come back on next launch. This can't be undone.",
+    "keepsTabsDetail": "Orca stops every terminal session, including agents running in terminals, then quits. Your tabs come back on next launch, and agents resume their conversations. Commands still running in a terminal are lost. Plain Quit keeps everything running. Terminal sessions on remote hosts may keep running there.",
     "failed": "Couldn't stop every terminal session, so Orca stayed open.",
     "stopping": "Stopping terminal sessions, then quitting…",
     "ok": "OK",

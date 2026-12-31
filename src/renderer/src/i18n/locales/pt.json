@@ -30808,6 +30808,7 @@
     "title": "Sair Completamente",
     "message": "Encerrar todas as sessões de terminal e sair do Orca?",
     "detail": "O Orca fecha todas as abas de terminal e encerra suas sessões, incluindo os agentes em execução nos terminais, e depois sai. Sair normalmente as mantém em execução para que o Orca se reconecte na próxima abertura. As sessões de terminal em hosts remotos podem continuar em execução neles. O trabalho de terminal não salvo é perdido, e as abas fechadas não voltam na próxima inicialização. Isso não pode ser desfeito.",
+    "keepsTabsDetail": "O Orca encerra todas as sessões de terminal, incluindo os agentes em execução nos terminais, e depois sai. Suas abas voltam na próxima inicialização, e os agentes retomam suas conversas. Os comandos ainda em execução em um terminal são perdidos. Sair normalmente mantém tudo em execução. As sessões de terminal em hosts remotos podem continuar em execução neles.",
     "confirm": "Parar e sair",
     "cancel": "Cancelar",
     "failed": "Não foi possível encerrar todas as sessões de terminal, então o Orca continuou aberto.",

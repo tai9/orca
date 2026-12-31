@@ -284,9 +284,16 @@ export function quitAndStopAllSessionsFromUserCommand(): void {
       import('../quit/quit-and-stop-all-sessions-prompt')
     ])
     const ask = initialCheck.allowed
-      ? prompt.confirmQuitAndStopAllSessions
+      ? (show: typeof showMessageBoxOnMainWindow) =>
+          prompt.confirmQuitAndStopAllSessions(show, !isDesktopCoreOwnerBackend())
       : prompt.explainStopAllSessionsUnavailable
     if (!(await ask(showMessageBoxOnMainWindow))) {
+      return
+    }
+    if (!isDesktopCoreOwnerBackend()) {
+      // Fork: a normal quit saves the tabs, then stops their terminals (desktop-core-shutdown).
+      state.stopTerminalsOnQuit = true
+      quitFromSystemTray()
       return
     }
     const ready = await ensureMainWindowForUserAction()

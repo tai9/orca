@@ -71,7 +71,8 @@ function hostSessionKey(session: DaemonSessionInfo): string {
 /** Stops each session on the host that listed it; returns the sessions not proven gone. */
 export async function stopDaemonSessions(
   adapters: readonly DaemonPtyAdapter[],
-  targets: readonly DaemonSessionInfo[]
+  targets: readonly DaemonSessionInfo[],
+  options: { keepHistory?: boolean } = {}
 ): Promise<DaemonSessionInfo[]> {
   let remaining = [...targets]
   if (remaining.length === 0) {
@@ -83,7 +84,7 @@ export async function stopDaemonSessions(
       // Current and legacy protocol versions must remain distinct to route to the owning adapter.
       const owner = adapters.find((a) => a.protocolVersion === session.protocolVersion)
       // Legacy/future adapters may use immediate; stuck sessions are reported as remaining.
-      await owner?.shutdown(session.sessionId, { immediate: true })
+      await owner?.shutdown(session.sessionId, { immediate: true, ...options })
     })
   )
 

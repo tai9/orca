@@ -43,6 +43,8 @@ export type DesktopCoreShutdownNative = {
   retireBrowserClientHosts(): NamedQuitTeardown[]
   /** Dev-parent death leaves its temporary profile ownerless, so the daemon is shut down instead. */
   isDevParentShutdown(): boolean
+  /** Quit Completely: terminals stop once their tabs are saved, so the next launch restores them. */
+  stopsTerminals: boolean
   /** `orca open` must be able to read it once the runtime metadata is gone. */
   installOnQuitRecorded: Promise<void>
 }
@@ -52,6 +54,18 @@ function pluginCloseLimitMs(trigger: 'update' | 'quit'): number | undefined {
   return trigger === 'update' && process.platform === 'win32'
     ? PLUGIN_WORKER_SHUTDOWN_GRACE_MS
     : undefined
+}
+
+async function stopTerminalsKeepingTabs(): Promise<void> {
+  try {
+    const { sleepAllDaemonSessions } = await import('../ipc/pty/ipc/pty-management')
+    const remaining = await sleepAllDaemonSessions()
+    if (remaining > 0) {
+      console.warn(`[quit] ${remaining} terminal session(s) did not stop`)
+    }
+  } catch (error) {
+    console.error('[quit] Failed to stop terminal sessions:', error)
+  }
 }
 
 function stopPluginsAndSessions(
@@ -256,7 +270,9 @@ export function beginDesktopCoreShutdown(
   // Chat agents handed to the daemon need their detach to arrive before the client goes.
   const daemonTeardown = Promise.all([
     removalQuiescence,
-    providerRelayDetachesSettled(structuredAgentSessionShutdown)
+    providerRelayDetachesSettled(structuredAgentSessionShutdown),
+    // Why after the final save: an exit seen earlier would drop the tab or its agent's resume record.
+    native.stopsTerminals && storeFlush.then(stopTerminalsKeepingTabs)
   ]).then(() =>
     native.isDevParentShutdown() ? daemon.shutdownDaemon() : daemon.disconnectDaemon()
   )

@@ -7,7 +7,8 @@ const ACKNOWLEDGE_BUTTON_INDEX = 0
 
 /** Asks before Quit Completely; resolves true only when the user confirms. */
 export async function confirmQuitAndStopAllSessions(
-  showMessageBox: (options: MessageBoxOptions) => Promise<MessageBoxReturnValue>
+  showMessageBox: (options: MessageBoxOptions) => Promise<MessageBoxReturnValue>,
+  keepsTabs: boolean
 ): Promise<boolean> {
   const { response } = await showMessageBox({
     type: 'warning',
@@ -24,10 +25,15 @@ export async function confirmQuitAndStopAllSessions(
       'quitAndStopAllSessions.message',
       'Stop all terminal sessions and quit Orca?'
     ),
-    detail: translateMain(
-      'quitAndStopAllSessions.detail',
-      "Orca closes every terminal tab and stops its session, including agents running in terminals, then quits. Plain Quit keeps them running so Orca reattaches on next launch. Terminal sessions on remote hosts may keep running there. Unsaved terminal work is lost, and the closed tabs don't come back on next launch. This can't be undone."
-    )
+    detail: keepsTabs
+      ? translateMain(
+          'quitAndStopAllSessions.keepsTabsDetail',
+          'Orca stops every terminal session, including agents running in terminals, then quits. Your tabs come back on next launch, and agents resume their conversations. Commands still running in a terminal are lost. Plain Quit keeps everything running. Terminal sessions on remote hosts may keep running there.'
+        )
+      : translateMain(
+          'quitAndStopAllSessions.detail',
+          "Orca closes every terminal tab and stops its session, including agents running in terminals, then quits. Plain Quit keeps them running so Orca reattaches on next launch. Terminal sessions on remote hosts may keep running there. Unsaved terminal work is lost, and the closed tabs don't come back on next launch. This can't be undone."
+        )
   })
   return response === CONFIRM_BUTTON_INDEX
 }

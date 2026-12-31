@@ -102,6 +102,13 @@ export async function canStopAllSessions(): Promise<boolean> {
   )
 }
 
+/** Stops every terminal but keeps its screen for the next launch; returns how many are still running. */
+export async function sleepAllDaemonSessions(): Promise<number> {
+  const adapters = getDaemonAdapters()
+  const { sessions } = await collectOwnerSessions(adapters)
+  return (await stopDaemonSessions(adapters, sessions, { keepHistory: true })).length
+}
+
 // Kill all counts only its first listing; a session started since (CLI, automation) would outlive the quit.
 // Polls so the tab sweep's exact kills can settle.
 export async function confirmNoDaemonSessionsRemain(): Promise<boolean> {
