@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import {
+  CLAUDE_ACCOUNT_PIN_ENV,
   CLAUDE_ACCOUNT_PIN_SYSTEM,
   CLAUDE_INJECTED_CONFIG_DIR_ENV,
   CLAUDE_PROFILE_POINTER_ENV,
@@ -11,6 +12,8 @@ import {
 import { readUserClaudeConfigDirAsSet, type ClaudeProfileDescriptor } from '../claude-profile-paths'
 import type { ClaudeEnvPatch } from '../../runtime-auth/environment'
 import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
+import type { ClaudeAccountSelectionTarget } from '../../selection/runtime-selection'
+import { getClaudeProfileRouter } from './claude-profile-installed-router'
 import type { ClaudeProfileRouter } from './claude-profile-router'
 
 /** The profile a pinned launch runs: null is System default, undefined an unknown pin. */
@@ -83,4 +86,32 @@ export async function preparePinnedClaudeLaunch(
     provenance: profile ? `profile:${profile.accountId}` : 'system',
     readingAccount: { accountId: profile?.accountId ?? null, runtime: 'host', wslDistro: null }
   }
+}
+
+/** A pane pinned to an account reads that account's pointer instead of the selection's. */
+export async function withPinnedClaudeTerminalEnv<Env extends Record<string, string> | undefined>(
+  env: Env,
+  target: ClaudeAccountSelectionTarget
+): Promise<Env | Record<string, string>> {
+  const pin = hostClaudeAccountPin(env, target)
+  const router = getClaudeProfileRouter()
+  const pinned = pin && router ? await pinnedClaudeTerminalEnv(router, pin) : null
+  return pinned ? { ...env, ...pinned } : env
+}
+
+function hostClaudeAccountPin(
+  env: Record<string, string> | undefined,
+  target: ClaudeAccountSelectionTarget
+): string | null {
+  return target.runtime === 'wsl' ? null : env?.[CLAUDE_ACCOUNT_PIN_ENV]?.trim() || null
+}
+
+/** A pane pinned to an account prepares that account instead of the selection. */
+export async function preparePinnedClaudeAuth(
+  env: Record<string, string> | undefined,
+  target: ClaudeAccountSelectionTarget
+): Promise<ClaudeRuntimeAuthPreparation | null> {
+  const pin = hostClaudeAccountPin(env, target)
+  const router = getClaudeProfileRouter()
+  return pin && router ? preparePinnedClaudeLaunch(router, pin) : null
 }

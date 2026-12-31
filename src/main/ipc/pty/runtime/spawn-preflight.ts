@@ -1,8 +1,8 @@
+import { withClaudeProfileTerminalEnv } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import {
   preparePinnedClaudeAuth,
-  withClaudeProfileTerminalEnv,
   withPinnedClaudeTerminalEnv
-} from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
+} from '../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 import { customCliNamesClaudeFolder } from '../../../claude-accounts/runtime-auth/pane-launch-account'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
