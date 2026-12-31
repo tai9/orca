@@ -2,7 +2,7 @@
 // Home Chat: the owner's, shared with its direct messages, and one per teammate it is shared with.
 import { opensHostTab } from '../../../shared/bots/access/bot-acts-for'
 import { actsForTabPerson } from '../team-share/teammate-rules'
-import { CLAUDE_ACCOUNT_PIN_OPTION_ID } from '../../../shared/agent-accounts/claude/claude-profile-routing'
+import { CLAUDE_ACCOUNT_PIN_OPTION_ID } from '#shared/agent-accounts/claude/claude-profile-routing'
 import type { BotSessionStart } from './bot-session-start'
 import { randomUUID } from 'node:crypto'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../shared/agent-launch/permissions/agent-chat-permission-mode'

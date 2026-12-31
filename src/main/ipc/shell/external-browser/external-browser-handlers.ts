@@ -13,7 +13,7 @@ import {
   type ExternalBrowserTarget,
   type OpenUrlRoutedRequest,
   type OpenUrlRoutedResult
-} from '../../../../shared/shell/external-browser/external-browser-types'
+} from '#shared/shell/external-browser/external-browser-types'
 import {
   externalBrowserTargetLabel,
   findExternalBrowserTarget,

@@ -7,7 +7,8 @@ import {
   rememberProfiles,
   type RememberedProfile
 } from './external-browser-profile-cache'
-import type { ExternalBrowserTarget } from '../../../../shared/shell/external-browser/external-browser-types'
+import type { ExternalBrowserTarget } from '#shared/shell/external-browser/external-browser-types'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 type ChromiumBrowser = { key: string; appName: string; dataDir: string }
 
@@ -46,17 +47,13 @@ async function appInstalled(appName: string): Promise<boolean> {
   return (await Promise.all(candidates.map(exists))).some(Boolean)
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function profileName(entry: unknown, dir: string): string {
-  const name = isRecord(entry) ? entry.name : undefined
+  const name = isPlainRecord(entry) ? entry.name : undefined
   return typeof name === 'string' && name.trim() ? name : dir
 }
 
 function isAccessDenied(error: unknown): boolean {
-  return isRecord(error) && (error.code === 'EPERM' || error.code === 'EACCES')
+  return isPlainRecord(error) && (error.code === 'EPERM' || error.code === 'EACCES')
 }
 
 function profileTarget(
@@ -84,8 +81,8 @@ async function readChromiumProfiles(
   )
   try {
     const parsed: unknown = JSON.parse(await readFile(localStatePath, 'utf8'))
-    const profile = isRecord(parsed) && isRecord(parsed.profile) ? parsed.profile : {}
-    const cache = isRecord(profile.info_cache) ? profile.info_cache : {}
+    const profile = isPlainRecord(parsed) && isPlainRecord(parsed.profile) ? parsed.profile : {}
+    const cache = isPlainRecord(profile.info_cache) ? profile.info_cache : {}
     const order = Array.isArray(profile.profiles_order)
       ? profile.profiles_order.filter(
           (dir): dir is string => typeof dir === 'string' && dir in cache

@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { CLAUDE_ACCOUNT_PIN_OPTION_ID } from '../../../../../shared/agent-accounts/claude/claude-profile-routing'
+import { CLAUDE_ACCOUNT_PIN_OPTION_ID } from '#shared/agent-accounts/claude/claude-profile-routing'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'

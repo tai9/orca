@@ -3,7 +3,8 @@ import { access, mkdir, open } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { dialog, type BrowserWindow } from 'electron'
-import type { UpdateStatus } from '../../shared/updater/update-status-types'
+import { errorMessage } from '#shared/errors/error-message'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 
 const MAX_LISTED_COMMITS = 10
 
@@ -52,8 +53,7 @@ export async function checkForkUpdate(
       ? { kind: 'up-to-date' }
       : { kind: 'available', count: commits.length, commits: commits.slice(0, MAX_LISTED_COMMITS) }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    return { kind: 'error', message: `Could not check ${repoDir}: ${message}` }
+    return { kind: 'error', message: `Could not check ${repoDir}: ${errorMessage(error)}` }
   }
 }
 

@@ -5,7 +5,7 @@ import {
   SYSTEM_BROWSER_TARGET_ID,
   type ExternalBrowserFolderRule,
   type ExternalBrowserTarget
-} from '../../../../../../shared/shell/external-browser/external-browser-types'
+} from '#shared/shell/external-browser/external-browser-types'
 import { Button } from '../../../ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
@@ -14,6 +14,8 @@ import { SettingsGroup } from '../../section-layout/SettingsGroup'
 function targetLabel(target: ExternalBrowserTarget): string {
   return target.profileName ? `${target.browserName} — ${target.profileName}` : target.browserName
 }
+
+const SEARCH_KEYWORDS = ['external browser', 'brave', 'chrome', 'profile', 'folder', 'open link']
 
 export function BrowserExternalBrowserFoldersSetting(): React.JSX.Element | null {
   const t = useTranslate()
@@ -62,7 +64,7 @@ export function BrowserExternalBrowserFoldersSetting(): React.JSX.Element | null
       <SearchableSetting
         title={title}
         description={description}
-        keywords={['external browser', 'brave', 'chrome', 'profile', 'folder', 'open link']}
+        keywords={SEARCH_KEYWORDS}
         className="space-y-3 py-3"
       >
         <div className="min-w-0 space-y-1">

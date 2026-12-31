@@ -1,5 +1,5 @@
 import type { AppState } from '../../../types'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { getBrowserProfileHostId } from '../hosts/browser-host-state'
 import { findWorkspace } from '../pages/browser-page-records'
 

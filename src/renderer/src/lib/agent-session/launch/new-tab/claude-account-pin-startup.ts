@@ -1,5 +1,5 @@
-import { CLAUDE_ACCOUNT_PIN_ENV } from '../../../../../../shared/agent-accounts/claude/claude-profile-routing'
-import type { SleepingAgentLaunchConfig } from '../../../../../../shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
+import { CLAUDE_ACCOUNT_PIN_ENV } from '#shared/agent-accounts/claude/claude-profile-routing'
+import type { SleepingAgentLaunchConfig } from '#shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 
 /** A pinned Claude launch: the pin goes in the spawn env and in the launch config a restore spawns from. */
 export function withClaudeAccountPin(

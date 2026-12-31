@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
-import { CLAUDE_ACCOUNT_PIN_ENV } from '../../../../../../shared/agent-accounts/claude/claude-profile-routing'
-import { buildAgentResumeStartupPlan } from '../../../../../../shared/agent-launch/startup/tui-agent-resume-startup'
-import { resolveResumeLaunchRecipe } from '../../../../../../shared/agent-launch/choices/resume-launch-recipe'
+import { CLAUDE_ACCOUNT_PIN_ENV } from '#shared/agent-accounts/claude/claude-profile-routing'
+import { buildAgentResumeStartupPlan } from '#shared/agent-launch/startup/tui-agent-resume-startup'
+import { resolveResumeLaunchRecipe } from '#shared/agent-launch/choices/resume-launch-recipe'
 import { withClaudeAccountPin } from './claude-account-pin-startup'
 
 const plan = { env: { A: '1' }, launchConfig: { agentArgs: '', agentEnv: { B: '2' } } }

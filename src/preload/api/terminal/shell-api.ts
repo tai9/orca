@@ -18,7 +18,7 @@ import type {
   ExternalBrowserTarget,
   OpenUrlRoutedRequest,
   OpenUrlRoutedResult
-} from '../../../shared/shell/external-browser/external-browser-types'
+} from '#shared/shell/external-browser/external-browser-types'
 
 export type ShellApi = {
   /** Every OS open names the path's owner; main refuses anything not owned by this computer. */

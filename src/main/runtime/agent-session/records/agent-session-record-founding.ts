@@ -1,7 +1,7 @@
 import {
   CLAUDE_ACCOUNT_PIN_OPTION_ID,
   isClaudeAccountPin
-} from '../../../../shared/agent-accounts/claude/claude-profile-routing'
+} from '#shared/agent-accounts/claude/claude-profile-routing'
 import { AGENT_SESSION_FOUNDING_FENCE } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import {

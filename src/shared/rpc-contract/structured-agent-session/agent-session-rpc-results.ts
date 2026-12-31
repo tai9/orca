@@ -88,6 +88,7 @@ export type AgentSessionRpcResults = {
   'agentSession.backgroundCommand': { command: string | null }
   'agentSession.cancel': AgentSessionMutationResult<AgentSessionCancelResult>
   'agentSession.cancelUsageLimitContinue': { ok: true }
+  'agentSession.claudeAccountPin': { pin: string | null }
   'agentSession.close': { ok: true }
   'agentSession.commands': AgentSessionCommandsResult
   'agentSession.continuationContext': AgentSessionContinuationContext

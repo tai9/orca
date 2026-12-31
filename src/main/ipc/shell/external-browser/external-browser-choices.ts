@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import type { ExternalBrowserFolderRule } from '../../../../shared/shell/external-browser/external-browser-types'
+import type { ExternalBrowserFolderRule } from '#shared/shell/external-browser/external-browser-types'
 
 // Kept outside the Repo record so this fork-only feature never touches upstream persistence.
 type ChoicesFile = { version: 2; byFolder: Record<string, string> }

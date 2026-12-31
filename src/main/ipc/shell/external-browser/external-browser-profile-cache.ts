@@ -2,7 +2,7 @@ import { app } from 'electron'
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 const PROFILES_SCHEMA = lazyZodSchema(() =>
   z.record(z.string(), z.array(z.object({ dir: z.string().min(1), name: z.string() })))

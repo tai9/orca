@@ -20,7 +20,7 @@ import type {
   ExternalBrowserTarget,
   OpenUrlRoutedRequest,
   OpenUrlRoutedResult
-} from '../../../shared/shell/external-browser/external-browser-types'
+} from '#shared/shell/external-browser/external-browser-types'
 
 export const shellApi = {
   openPath: (path: string, ownerHostId: ExecutionHostId): Promise<void> =>

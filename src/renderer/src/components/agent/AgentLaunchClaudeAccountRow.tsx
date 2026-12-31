@@ -9,9 +9,9 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
-import { getManagedAccountInlineLabel } from '../../../../shared/agent-accounts/managed-account-display-names'
-import { CLAUDE_ACCOUNT_PIN_SYSTEM } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { getManagedAccountInlineLabel } from '#shared/agent-accounts/managed-account-display-names'
+import { CLAUDE_ACCOUNT_PIN_SYSTEM } from '#shared/agent-accounts/claude/claude-profile-routing'
 
 const FOLLOW_SELECTION = 'selection'
 
@@ -26,18 +26,19 @@ export function AgentLaunchClaudeAccountRow({
   onChange: (pin: string | undefined) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const accounts = useAppStore((s) => s.settings?.claudeManagedAccounts)
-  const selectedId = useAppStore(
-    (s) =>
-      s.settings?.activeClaudeManagedAccountIdsByRuntime?.host ??
-      s.settings?.activeClaudeManagedAccountId ??
+  const accounts = useAppStoreKey('settings', (settings) => settings?.claudeManagedAccounts)
+  const selectedId = useAppStoreKey(
+    'settings',
+    (settings) =>
+      settings?.activeClaudeManagedAccountIdsByRuntime?.host ??
+      settings?.activeClaudeManagedAccountId ??
       null
   )
   const localAccounts = (accounts ?? []).filter((account) => account.managedAuthRuntime !== 'wsl')
   if (localAccounts.length === 0) {
     return null
   }
-  const systemLabel = t('accounts.claude.systemDefault', 'System default')
+  const systemLabel = t('accounts.cliLogin.name', '{{agent}} CLI login', { agent: 'Claude' })
   const labelOf = (id: string | null): string => {
     const account = id ? localAccounts.find((entry) => entry.id === id) : undefined
     return account ? getManagedAccountInlineLabel(account) : systemLabel

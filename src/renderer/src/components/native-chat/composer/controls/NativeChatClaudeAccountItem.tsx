@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { UserRound } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
-import { getManagedAccountInlineLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
-import { CLAUDE_ACCOUNT_PIN_SYSTEM } from '../../../../../../shared/agent-accounts/claude/claude-profile-routing'
+import { getManagedAccountInlineLabel } from '#shared/agent-accounts/managed-account-display-names'
+import { CLAUDE_ACCOUNT_PIN_SYSTEM } from '#shared/agent-accounts/claude/claude-profile-routing'
 
 const PIN_READ_ATTEMPTS = 6
 const PIN_READ_RETRY_MS = 300
@@ -19,11 +19,12 @@ export function NativeChatClaudeAccountItem({
   className: string
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const accounts = useAppStore((s) => s.settings?.claudeManagedAccounts)
-  const selectedId = useAppStore(
-    (s) =>
-      s.settings?.activeClaudeManagedAccountIdsByRuntime?.host ??
-      s.settings?.activeClaudeManagedAccountId ??
+  const accounts = useAppStoreKey('settings', (settings) => settings?.claudeManagedAccounts)
+  const selectedId = useAppStoreKey(
+    'settings',
+    (settings) =>
+      settings?.activeClaudeManagedAccountIdsByRuntime?.host ??
+      settings?.activeClaudeManagedAccountId ??
       null
   )
   // Why: a fresh chat's composer mounts before its session record exists, so the first reads
@@ -43,11 +44,7 @@ export function NativeChatClaudeAccountItem({
     }
     let live = true
     const timer = setTimeout(() => {
-      callStructuredAgentSession<{ pin: string | null }>(
-        { kind: 'local' },
-        'agentSession.claudeAccountPin',
-        { sessionId }
-      )
+      callStructuredAgentSession({ kind: 'local' }, 'agentSession.claudeAccountPin', { sessionId })
         .then((result) => live && setRead({ sessionId, attempt, pin: result.pin }))
         .catch(() => {
           if (!live) {
@@ -72,7 +69,7 @@ export function NativeChatClaudeAccountItem({
   const account = accountId ? accounts?.find((entry) => entry.id === accountId) : undefined
   const label = account
     ? getManagedAccountInlineLabel(account)
-    : t('accounts.claude.systemDefault', 'System default')
+    : t('accounts.cliLogin.name', '{{agent}} CLI login', { agent: 'Claude' })
   return (
     <Tooltip>
       <TooltipTrigger asChild>

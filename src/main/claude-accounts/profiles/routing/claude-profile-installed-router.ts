@@ -7,7 +7,7 @@ import type { ClaudeAccountSelectionTarget } from '../../selection/runtime-selec
 import type { ClaudeObservedConfigDirs } from './claude-observed-config-dirs'
 import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
 import { pinnedClaudeTerminalEnv, preparePinnedClaudeLaunch } from './claude-profile-pinned-launch'
-import { CLAUDE_ACCOUNT_PIN_ENV } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
+import { CLAUDE_ACCOUNT_PIN_ENV } from '#shared/agent-accounts/claude/claude-profile-routing'
 
 let installed: ClaudeProfileRouter | undefined
 
