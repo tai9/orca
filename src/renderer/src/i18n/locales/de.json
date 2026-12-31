@@ -23569,6 +23569,14 @@
       "useKnownId": "Bekannte Benutzer-ID „{{value0}}“ verwenden"
     },
     "native-chat": {
+      "shellCommand": {
+        "noOutput": "(Keine Ausgabe)",
+        "lost": "Orca hat diesen Befehl aus den Augen verloren. Er läuft möglicherweise noch.",
+        "run": "Befehl ausführen",
+        "stop": "Stoppen",
+        "unsent": "Der Agent hat diese Ausgabe nicht erhalten.",
+        "unsupported": "In diesem Chat können keine Befehle ausgeführt werden, da sein Agent auf einem anderen Host läuft."
+      },
       "install": {
         "checking": "Es wird geprüft, ob {{agent}} auf diesem Host bereit ist…",
         "cliInstall": "Installieren",

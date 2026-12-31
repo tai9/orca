@@ -22464,6 +22464,14 @@
   },
   "components": {
     "native-chat": {
+      "shellCommand": {
+        "noOutput": "(Sin salida)",
+        "lost": "Orca perdió el rastro de este comando. Puede que siga en ejecución.",
+        "run": "Ejecutar comando",
+        "stop": "Detener",
+        "unsent": "El agente no recibió esta salida.",
+        "unsupported": "No se pueden ejecutar comandos desde este chat porque su agente se ejecuta en otro host."
+      },
       "imagePreview": {
         "fileActions": "Acciones de archivo",
         "linkActions": "Acciones de enlace"

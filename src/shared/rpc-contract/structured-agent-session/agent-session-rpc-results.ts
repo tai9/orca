@@ -80,6 +80,15 @@ type AgentSessionRestartOffersReply = {
   failed?: AgentSessionRestartFailure[]
 }
 
+/** A `!` command run from a chat, as far as it has got. */
+export type ChatShellCommandState = {
+  running: boolean
+  stdout: string
+  stderr: string
+  stopped: boolean
+  exitCode: number | null
+}
+
 export type AgentSessionRpcResults = {
   'agentSession.accountUsage': AgentSessionAccountUsage
   'agentSession.acknowledgeAttention': { acknowledged: boolean }
@@ -163,6 +172,7 @@ export type AgentSessionRpcResults = {
   'agentSession.sendRecorded': SendRecordedResult
   'agentSession.setOption': AgentSessionMutationResult<AgentSessionOptionResult>
   'agentSession.setTargetSelection': AgentSessionMutationResult<AgentSessionTargetSelectionResult>
+  'agentSession.shellCommand': ChatShellCommandState
   'agentSession.signInEnv': AgentSessionSignInEnv
   'agentSession.skipAsyncQuestions': { ok: true }
   'agentSession.threadGoal': AgentSessionMutationResult<AgentSessionThreadGoalResult>

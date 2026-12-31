@@ -16,6 +16,7 @@ import {
   type SetStateAction
 } from 'react'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { chatShellCommandOf } from '#shared/native-chat/shell-command/chat-shell-turn'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import { getNativeChatAgentProfile } from '../../../../../../shared/native-chat/input/commands/native-chat-agent-profiles'
 
@@ -120,7 +121,9 @@ export function useNativeChatPickerState(args: {
   useLayoutEffect(() => {
     disabledRef.current = disabled
   }, [disabled])
-  const skillPickerTriggered = !disabled && isSkillPickerTriggered(draft.slice(0, caret), profile)
+  // In a `!` command, / $ and @ belong to the shell.
+  const noPicker = disabled || chatShellCommandOf(draft) !== null
+  const skillPickerTriggered = !noPicker && isSkillPickerTriggered(draft.slice(0, caret), profile)
   const discovery = useNativeChatSkills(
     agent,
     terminalTabId,
@@ -148,7 +151,7 @@ export function useNativeChatPickerState(args: {
   const lastOpenKeyRef = useRef<string | null>(null)
   const derivedAutocomplete = useMemo<ComposerAutocomplete>(
     () =>
-      recalledFromHistory || disabled
+      recalledFromHistory || noPicker
         ? { mode: 'none' }
         : deriveComposerAutocomplete(
             draft,
@@ -165,7 +168,7 @@ export function useNativeChatPickerState(args: {
     [
       caret,
       acceptsCommandText,
-      disabled,
+      noPicker,
       discovery,
       dismissalContext,
       dismissed,

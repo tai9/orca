@@ -22130,6 +22130,14 @@
   },
   "components": {
     "native-chat": {
+      "shellCommand": {
+        "noOutput": "（无输出）",
+        "lost": "Orca 无法再跟踪此命令。它可能仍在运行。",
+        "run": "运行命令",
+        "stop": "停止",
+        "unsent": "代理未收到此输出。",
+        "unsupported": "此聊天的代理在另一台主机上运行，因此无法运行命令。"
+      },
       "install": {
         "checking": "正在检查 {{agent}} 是否已在此主机上就绪…",
         "cliInstall": "安装",

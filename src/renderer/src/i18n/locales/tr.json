@@ -23569,6 +23569,14 @@
       "useKnownId": "Bilinen \"{{value0}}\" kullanıcı kimliğini kullan"
     },
     "native-chat": {
+      "shellCommand": {
+        "noOutput": "(Çıktı yok)",
+        "lost": "Orca bu komutun izini kaybetti. Hâlâ çalışıyor olabilir.",
+        "run": "Komutu çalıştır",
+        "stop": "Durdur",
+        "unsent": "Aracı bu çıktıyı almadı.",
+        "unsupported": "Bu sohbetin aracısı başka bir ana makinede çalıştığı için komut çalıştırılamaz."
+      },
       "install": {
         "checking": "{{agent}} ajanının bu ana makinede hazır olup olmadığı denetleniyor…",
         "cliInstall": "Yükle",

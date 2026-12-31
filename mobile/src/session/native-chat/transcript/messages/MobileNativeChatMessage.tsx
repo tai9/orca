@@ -9,6 +9,7 @@ import * as Chat from '#shared/native-chat/native-chat-types'
 import { withoutSubagentGroupTwins } from '#shared/native-chat/transcript/subagents/native-chat-subagent-summary'
 import { isNativeChatThought } from '#shared/native-chat/transcript/row-content/native-chat-narration'
 import { deriveNativeChatRowContent } from '#shared/native-chat/transcript/row-content/native-chat-row-content'
+import { chatShellTurnMarkdown } from '#shared/native-chat/shell-command/chat-shell-turn'
 import { MobileNativeChatReasoningRow } from '../message-content/MobileNativeChatReasoningRow'
 import { useMobileNativeChatRunAsides } from '../use-mobile-native-chat-run-asides'
 import { mobileNativeChatRowId } from '../viewport/mobile-native-chat-reading-place'
@@ -298,7 +299,10 @@ function MobileNativeChatMessageImpl({
     )
   }
   const proseRows = (blocks: Chat.NativeChatBlock[]) =>
-    blocks.map((block, index) => proseRow(block, index, Chat.isTextBlock(block) ? block.text : ''))
+    blocks.map((block, index) => {
+      const text = Chat.isTextBlock(block) ? block.text : ''
+      return proseRow(block, index, isUser ? chatShellTurnMarkdown(text) : text)
+    })
   return (
     <>
       {tookOver ? (
@@ -337,7 +341,9 @@ function MobileNativeChatMessageImpl({
                   <>
                     {proseRows(drawnProse.filter(Chat.isImageRefBlock))}
                     <MobileNativeChatUserMessageFold
-                      text={deriveNativeChatRowContent(message.blocks).markdown}
+                      text={chatShellTurnMarkdown(
+                        deriveNativeChatRowContent(message.blocks).markdown
+                      )}
                       fontScale={fontScale}
                       open={userMessageOpen === true}
                       onToggle={() => onToggleUserMessage?.(message.id)}

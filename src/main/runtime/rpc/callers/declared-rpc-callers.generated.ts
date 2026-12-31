@@ -272,6 +272,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'agentSession.sendRecorded': CALLERS_9,
   'agentSession.setOption': CALLERS_9,
   'agentSession.setTargetSelection': CALLERS_9,
+  'agentSession.shellCommand': CALLERS_11,
   'agentSession.signInEnv': CALLERS_10,
   'agentSession.skipAsyncQuestions': CALLERS_9,
   'agentSession.sleepWorkspace': CALLERS_10,

@@ -23248,6 +23248,14 @@
   },
   "components": {
     "native-chat": {
+      "shellCommand": {
+        "noOutput": "(Aucune sortie)",
+        "lost": "Orca a perdu la trace de cette commande. Elle est peut-être encore en cours.",
+        "run": "Exécuter la commande",
+        "stop": "Arrêter",
+        "unsent": "L’agent n’a pas reçu cette sortie.",
+        "unsupported": "Impossible d’exécuter des commandes depuis ce chat, car son agent s’exécute sur un autre hôte."
+      },
       "imagePreview": {
         "fileActions": "Actions sur le fichier",
         "linkActions": "Actions sur le lien"

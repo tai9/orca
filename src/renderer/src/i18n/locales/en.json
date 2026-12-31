@@ -23587,6 +23587,14 @@
       "useKnownId": "Use known user ID \"{{value0}}\""
     },
     "native-chat": {
+      "shellCommand": {
+        "noOutput": "(No output)",
+        "lost": "Orca lost track of this command. It may still be running.",
+        "run": "Run command",
+        "stop": "Stop",
+        "unsent": "The agent didn’t get this output.",
+        "unsupported": "Commands can’t run from this chat, because its agent runs on another host."
+      },
       "claudeAccount": {
         "follows": "Follows the Claude account selected in the status bar",
         "pinned": "This chat always uses this account"

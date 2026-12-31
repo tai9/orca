@@ -1,5 +1,6 @@
 // Derive hold labels on the client; the wire carries queue state, not presentation wording.
 
+import { typedChatText } from '../../native-chat/shell-command/chat-shell-turn'
 import { acpSteerCommandText } from '../requests/acp-command-text'
 import { personTypistOf, type PersonTypist } from '../journal/agent-journal-typed-by'
 import { agentMessageDisplayText } from './messages/agent-message-display-text'
@@ -353,7 +354,7 @@ export function queuedMessageCardLine(
   copy: NativeChatImageLabelCopy = NATIVE_CHAT_IMAGE_LABEL_ENGLISH
 ): string {
   const images = card.images ?? []
-  const text = card.displayText ?? card.text
+  const text = card.displayText ?? typedChatText(card.text)
   if (text.trim() || images.length === 0) {
     return text
   }

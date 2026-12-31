@@ -1,6 +1,7 @@
 // Derive recall from the visible conversation at keypress so reloads, remounts and other clients’ sends need no separate history.
 
 import { deriveNativeChatRowContent } from '#shared/native-chat/transcript/row-content/native-chat-row-content'
+import { typedChatText } from '#shared/native-chat/shell-command/chat-shell-turn'
 import { stripSentImagePromptMarkers } from '#shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { projectNativeChatTranscriptMessages } from '#shared/native-chat/transcript/native-chat-transcript-projection'
 import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
@@ -80,7 +81,7 @@ export function nativeChatSentPrompts(source: NativeChatRecallSource): NativeCha
       const command = commands[nextCommand++]
       push(`command:${command.id}`, command.command)
     }
-    const text = deriveNativeChatRowContent(message.blocks).markdown
+    const text = typedChatText(deriveNativeChatRowContent(message.blocks).markdown)
     push(
       message.id,
       source.withoutImageMarkers

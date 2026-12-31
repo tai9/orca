@@ -42,7 +42,10 @@ import {
   captureNativeChatComposerSubmission,
   subscribeToNativeChatComposerDraftAppend
 } from '@/store/native-chat/drafts/native-chat-composer-draft-memory'
+import { chatShellCommandOf } from '#shared/native-chat/shell-command/chat-shell-turn'
+import { runNativeChatShellCommand } from '../../shell-command/native-chat-shell-runs'
 import {
+  clearNativeChatComposerDraftIfUnchanged,
   finishNativeChatComposerSubmission,
   readNativeChatComposerDraft,
   updateNativeChatComposerDraft
@@ -123,6 +126,26 @@ export function useNativeChatStructuredComposerSend({
         showOrcaAwayNow()
         structuredTransport.onError(structuredTransport.sendBlockedReason)
         return false
+      }
+      const shellCommand = attachments.length === 0 ? chatShellCommandOf(text) : null
+      if (shellCommand && structuredTransport.worktreeId) {
+        const { runtimeEnvironmentId, sessionId, worktreeId } = structuredTransport
+        clearNativeChatComposerDraftIfUnchanged(draftScopeKey, submitted)
+        setDraft('')
+        setCaret(0)
+        structuredTransport.onError(null)
+        structuredTransport.onSubmitted?.()
+        void runNativeChatShellCommand(
+          {
+            sessionId,
+            worktreeId,
+            target: runtimeEnvironmentId
+              ? { kind: 'environment', environmentId: runtimeEnvironmentId }
+              : { kind: 'local' }
+          },
+          shellCommand
+        )
+        return true
       }
       // A command picked while images await re-attaching would send them without a file.
       const attachAgain = nativeChatAttachImagesAgainReason(attachments)

@@ -6,6 +6,8 @@ import { cn } from '@/lib/class-names'
 import { withoutRenderedCodeNewline } from '@/lib/clipboard/clipboard-line-endings'
 import { getCodeFenceLanguageLabel } from './code-fence-language-label'
 import { NativeChatCopyButton } from '../../messages/actions/NativeChatCopyButton'
+import { NativeChatRunShellCommandButton } from '../../shell-command/NativeChatRunShellCommandButton'
+import { runnableShellCode } from '../../shell-command/native-chat-shell-run-context'
 import { NativeChatMarkdownCodeBlockContext } from '../native-chat-markdown-code-block-context'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatHighlightedCode } from './NativeChatHighlightedCode'
@@ -54,8 +56,10 @@ export function NativeChatCodeBlock({
   const content = useRef<HTMLPreElement | null>(null)
   const highlights = Boolean(language && code && !plain)
   const colored = useSeenOnScreen(content, highlights && deferHighlight && !sourceHidden)
+  const command = growing && !fenceClosed ? null : runnableShellCode(language, code)
   const actions = code ? (
     <>
+      <NativeChatRunShellCommandButton command={command} />
       <NativeChatCodeWrapButton wrapped={wrapped} onToggle={() => setWrapped(!wrapped)} />
       <NativeChatCopyButton
         platformLineEndings

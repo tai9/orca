@@ -11,6 +11,7 @@ import {
   nativeChatRowRendersContent
 } from '../../../native-chat/transcript/row-content/native-chat-row-content'
 import { withoutSentImagePromptMarkers } from '../../../native-chat/transcript/images/native-chat-sent-image-prompt-markers'
+import { typedChatText } from '../../../native-chat/shell-command/chat-shell-turn'
 import { isExactQuietMarker } from '../../../bot-quiet-result'
 import { isNativeChatDirectiveLine } from '../../../native-chat/visuals/native-chat-visual-directive'
 import { iterateProcessOutputLines } from '../../../process-observation/process-output-field-scanner'
@@ -79,7 +80,7 @@ export function nativeChatUserMessagePreview(
   }
   const content = deriveNativeChatRowContent(withoutSentImagePromptMarkers(message))
   const preview = {
-    text: content.markdown.replace(/\s+/g, ' ').trim(),
+    text: typedChatText(content.markdown).replace(/\s+/g, ' ').trim(),
     imageCount: content.prose.filter((block) => block.type === 'image-ref').length
   }
   previews.set(message.blocks, preview)

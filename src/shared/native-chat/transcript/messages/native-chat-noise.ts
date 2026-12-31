@@ -1,4 +1,5 @@
 import { isKnownHarnessInjectedUserTurnText } from '../../../agent-session/journal/harness-injected-user-turns'
+import { parseChatShellTurn } from '../../shell-command/chat-shell-turn'
 import { isTextBlock, type NativeChatMessage } from '../../native-chat-types'
 import { isNativeChatOrcaCard } from '../../native-chat-orca-card'
 import { isNativeChatProviderTurnStart } from '../turns/native-chat-provider-turn-start'
@@ -22,7 +23,9 @@ export function isNoiseMessage(message: NativeChatMessage): boolean {
   if (message.blocks.some((block) => block.type === 'tool-call' || block.type === 'tool-result')) {
     return false
   }
-  return isKnownHarnessInjectedUserTurnText(messageText(message))
+  const text = messageText(message)
+  // A `!` command with its output is something the person did.
+  return isKnownHarnessInjectedUserTurnText(text) && parseChatShellTurn(text) === null
 }
 
 export function stripNoiseMessages(messages: readonly NativeChatMessage[]): NativeChatMessage[] {

@@ -55,6 +55,7 @@ import { refreshModelRequirementsInBackground } from '../../../../../agent-cli-u
 import { independentAgentModelCatalog } from '#shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { finishedListingIds } from '../../../../../../shared/agent-session/options/model-catalog/structured-agent-session-listing-verified-ids'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { AGENT_SESSION_SHELL_COMMAND_METHOD } from './structured-agent-session-shell-command'
 import { MEMBER_SCOPED } from '../../../callers/rpc-method-callers'
 
 /** Finding which list applies reads config files, which a slow disk or network home can stall. */
@@ -180,6 +181,7 @@ export const STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS = [
       return { pin, ...(folderAccountId ? { folderAccountId } : {}) }
     }
   }),
+  AGENT_SESSION_SHELL_COMMAND_METHOD,
   defineMethod({
     name: 'agentSession.options',
     permission: 'workspace',

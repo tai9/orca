@@ -7,6 +7,7 @@ import { claudeSavedPromptBlocks } from '../view/messages/claude-saved-prompt'
 import { isStructuredAgentSessionCommandEntry } from './structured-agent-session-command-entry'
 import { orcaDispatchTaskBodyOffset } from '../../orchestration/workers/orca-dispatch-status-prompt'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
+import { typedChatText } from '../../native-chat/shell-command/chat-shell-turn'
 import { splitBotMentions } from '../../bots/turns/bot-mention-context'
 import { namingMessageText } from '../../source-control/ai/naming/naming-message-text'
 import { stripSentImagePromptMarkers } from '../../native-chat/transcript/images/native-chat-sent-image-prompt-markers'
@@ -57,7 +58,7 @@ export function firstStructuredAgentSessionPrompt(
         // A title names what was asked; `[Image #N]` only says where an image sat.
         prompt += sliceAtCodeUnitLimit(
           namingMessageText(
-            splitBotMentions(stripSentImagePromptMarkers(text, imageCount))
+            splitBotMentions(stripSentImagePromptMarkers(typedChatText(text), imageCount))
               .map((part) => (typeof part === 'string' ? part : `@${part.name}`))
               .join('')
           ),

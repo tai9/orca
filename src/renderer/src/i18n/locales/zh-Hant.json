@@ -23568,6 +23568,14 @@
       "useKnownId": "使用已知的使用者 ID「{{value0}}」"
     },
     "native-chat": {
+      "shellCommand": {
+        "noOutput": "（無輸出）",
+        "lost": "Orca 無法再追蹤此指令。它可能仍在執行。",
+        "run": "執行指令",
+        "stop": "停止",
+        "unsent": "代理未收到此輸出。",
+        "unsupported": "此聊天的代理在另一台主機上執行，因此無法執行指令。"
+      },
       "install": {
         "checking": "正在檢查 {{agent}} 是否已在此主機上準備就緒…",
         "cliInstall": "安裝",

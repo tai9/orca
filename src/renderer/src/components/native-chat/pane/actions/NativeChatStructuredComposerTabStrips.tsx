@@ -6,6 +6,7 @@ import { NativeChatTextAttachments } from '../../media/text/NativeChatTextAttach
 import type { NativeChatStructuredComposerTransport } from '../../composer/submit/native-chat-structured-composer-transport'
 import { NativeChatMcpTray } from '../../mcp/NativeChatMcpTray'
 import { NativeChatComposerTrayStack } from '../../composer/tray/NativeChatComposerTrayStack'
+import { NativeChatShellRunList } from '../../shell-command/NativeChatShellRunList'
 import { NativeChatQueuedMessageList } from '../../queue/NativeChatQueuedMessageList'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { agentSessionThreadGoalStatusLabel } from '#shared/agent-session/view/agent-session-thread-goal-presentation'
@@ -39,6 +40,7 @@ export function NativeChatStructuredComposerTrayStack(props: {
         target={props.pane.target}
         focusComposer={props.focusComposer}
       />
+      <NativeChatShellRunList sessionId={props.transport.sessionId} />
       <NativeChatQueuedMessageList {...props.queue} />
     </NativeChatComposerTrayStack>
   )

@@ -13,6 +13,11 @@ import type { NativeChatDeliveryNotice } from './NativeChatMessageRow'
 import { NativeChatRewindAction } from '../actions/NativeChatRewindAction'
 import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-host'
 import { NativeChatUserMessageBody } from './NativeChatUserMessageBody'
+import { NativeChatShellTurnBody } from '../../shell-command/NativeChatShellTurnBody'
+import {
+  chatShellTurnText,
+  parseChatShellTurn
+} from '#shared/native-chat/shell-command/chat-shell-turn'
 import { NativeChatCopyButton } from '../actions/NativeChatCopyButton'
 import { NativeChatReplyAction } from '../actions/NativeChatReplyAction'
 import { NativeChatReplyQuoteChip } from '../../composer/reply/NativeChatReplyQuoteChip'
@@ -159,6 +164,7 @@ export function NativeChatUserMessageRow({
   const unfoldedForFind = useContext(NativeChatBotFindUnfoldedContext)
   // A Slack message draws its markup; copy keeps `markdown`, its readable form.
   const drawn = message.drawnMarkdown
+  const shellTurn = from ? null : parseChatShellTurn(markdown)
   if (folded && !unfoldedForFind) {
     return <div ref={rowRef} hidden />
   }
@@ -220,6 +226,11 @@ export function NativeChatUserMessageRow({
           runtimeContext={runtimeContext}
           onRefolded={onRefolded}
         />
+      ) : shellTurn ? (
+        <NativeChatShellTurnBody
+          turn={shellTurn}
+          className="w-full rounded-lg border border-chat-code-border bg-chat-code-surface px-3 py-2 select-text"
+        />
       ) : (
         <NativeChatUserBubble className="select-text">
           {temporary ? (
@@ -279,7 +290,7 @@ export function NativeChatUserMessageRow({
       ) : null}
       {showsMeta ? (
         <UserMessageMeta
-          markdown={markdown}
+          markdown={shellTurn ? chatShellTurnText(shellTurn) : markdown}
           messageId={message.id}
           timestamp={message.timestamp}
           replyable={replyable}

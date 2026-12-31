@@ -1152,7 +1152,8 @@ import {
   RespondParams,
   SendParams,
   SetOptionParams,
-  SetTargetSelectionParams
+  SetTargetSelectionParams,
+  ShellCommandParams
 } from './structured-agent-session/structured-agent-session-core-params'
 import { ContinuationContextParams } from './structured-agent-session/structured-agent-session-identifiers'
 import {
@@ -1515,6 +1516,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.sendRecorded': SendRecordedParams,
   'agentSession.setOption': SetOptionParams,
   'agentSession.setTargetSelection': SetTargetSelectionParams,
+  'agentSession.shellCommand': ShellCommandParams,
   'agentSession.signInEnv': OptionsParams,
   'agentSession.skipAsyncQuestions': SkipAsyncQuestionsParams,
   'agentSession.sleepWorkspace': SleepWorkspaceParams,

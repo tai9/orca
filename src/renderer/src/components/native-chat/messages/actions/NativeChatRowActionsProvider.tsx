@@ -13,6 +13,8 @@ import { useNativeChatTabOwnerWorktreeId } from '@/lib/agent-session/tab-identit
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatRewindSurface } from '@/components/native-chat/messages/actions/use-native-chat-rewind-host'
 import type { NativeChatPaneForks } from '@/components/native-chat/messages/actions/use-native-chat-fork'
+import { NativeChatRunShellCommandContext } from '@/components/native-chat/shell-command/native-chat-shell-run-context'
+import { runNativeChatShellCommand } from '@/components/native-chat/shell-command/native-chat-shell-runs'
 import {
   NativeChatWaitingAgentMailContext,
   NativeChatWaitingAgentMailRowsContext,
@@ -27,7 +29,7 @@ export function NativeChatRowActionsProvider({
   forks,
   children
 }: {
-  pane: Pick<NativeChatStructuredViewProps, 'tabId' | 'agent' | 'target'>
+  pane: Pick<NativeChatStructuredViewProps, 'tabId' | 'agent' | 'target' | 'sessionId'>
   chat: {
     rewind: { surface: NativeChatRewindSurface | undefined }
     waitingAgentMail: NativeChatWaitingAgentMail
@@ -38,7 +40,7 @@ export function NativeChatRowActionsProvider({
   children: React.ReactNode
 }): React.JSX.Element {
   const worktreeId = useNativeChatTabOwnerWorktreeId(pane.tabId)
-  const { agent, target } = pane
+  const { agent, sessionId, target } = pane
   // An unreachable host cannot open the source, so its divider shows plain words until it returns.
   const sourceOpenable = useAppStoreWithHostStatuses(
     (state, statuses) =>
@@ -60,6 +62,14 @@ export function NativeChatRowActionsProvider({
         : undefined,
     [agent, target, worktreeId, sourceOpenable]
   )
+  const runShellCommand = useMemo(
+    () =>
+      worktreeId
+        ? (command: string) =>
+            void runNativeChatShellCommand({ sessionId, worktreeId, target }, command)
+        : null,
+    [sessionId, target, worktreeId]
+  )
   return (
     <NativeChatRewindContext.Provider value={chat.rewind.surface}>
       <NativeChatForkContext.Provider value={forks.fork}>
@@ -67,7 +77,9 @@ export function NativeChatRowActionsProvider({
           <NativeChatForkedFromContext.Provider value={openSource}>
             <NativeChatWaitingAgentMailContext.Provider value={chat.waitingAgentMail}>
               <NativeChatWaitingAgentMailRowsContext.Provider value={chat.waitingAgentRows}>
-                {children}
+                <NativeChatRunShellCommandContext.Provider value={runShellCommand}>
+                  {children}
+                </NativeChatRunShellCommandContext.Provider>
               </NativeChatWaitingAgentMailRowsContext.Provider>
             </NativeChatWaitingAgentMailContext.Provider>
           </NativeChatForkedFromContext.Provider>

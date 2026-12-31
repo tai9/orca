@@ -35,6 +35,7 @@ import {
   NativeChatMarkdownImageLinkContext,
   NativeChatMarkdownImage
 } from '../media/images/NativeChatMarkdownImage'
+import { NativeChatInlineCode } from './NativeChatInlineCode'
 import { NativeChatDeferredMarkdownImage } from '../media/images/NativeChatDeferredMarkdownImage'
 import {
   CommentMarkdownCarouselImageContext,
@@ -287,6 +288,7 @@ function createNativeChatImageExtension(
     components: {
       ...(documentVariant ? NATIVE_CHAT_TEXT_BLOCK_COMPONENTS : {}),
       ...base.components,
+      ...(documentVariant ? { code: NativeChatInlineCode } : {}),
       img: ({ src, alt }) =>
         renderImages ? (
           <NativeChatDeferredMarkdownImage src={src} alt={alt} />

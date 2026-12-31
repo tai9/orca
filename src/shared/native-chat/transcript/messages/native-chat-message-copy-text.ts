@@ -1,5 +1,6 @@
 import { isExactQuietMarker } from '../../../bot-quiet-result'
 import type { NativeChatMessage } from '../../native-chat-types'
+import { chatShellTurnText, parseChatShellTurn } from '../../shell-command/chat-shell-turn'
 import { deriveNativeChatRowContent } from '../row-content/native-chat-row-content'
 import { withoutSentImagePromptMarkers } from '../images/native-chat-sent-image-prompt-markers'
 import { nativeChatBlocksInOwnWords } from '../pending-sends/native-chat-stopped-before-start'
@@ -17,5 +18,9 @@ export function nativeChatMessageCopyText(
   if (labels.nothingToReport && message.role === 'assistant' && isExactQuietMarker(markdown)) {
     return labels.nothingToReport
   }
-  return message.role === 'user' ? markdown : withoutNativeChatVisualDirectiveLines(markdown)
+  if (message.role === 'user') {
+    const shellTurn = parseChatShellTurn(markdown)
+    return shellTurn ? chatShellTurnText(shellTurn) : markdown
+  }
+  return withoutNativeChatVisualDirectiveLines(markdown)
 }

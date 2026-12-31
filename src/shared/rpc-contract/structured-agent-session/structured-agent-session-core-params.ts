@@ -278,4 +278,18 @@ export const SetTargetSelectionParams = lazyZodSchema(() =>
   })
 )
 
+export const ShellCommandParams = lazyZodSchema(() =>
+  z
+    .object({
+      sessionId: SessionId,
+      runId: Identifier('Invalid run id'),
+      action: z.discriminatedUnion('kind', [
+        z.object({ kind: z.literal('start'), command: z.string().min(1).max(100_000) }).strict(),
+        z.object({ kind: z.literal('read') }).strict(),
+        z.object({ kind: z.literal('stop') }).strict()
+      ])
+    })
+    .strict()
+)
+
 export const OptionsParams = lazyZodSchema(() => z.object({ sessionId: SessionId }).strict())

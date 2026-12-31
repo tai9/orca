@@ -24834,6 +24834,14 @@
       "useKnownId": "Usar o ID de usuário conhecido \"{{value0}}\""
     },
     "native-chat": {
+      "shellCommand": {
+        "noOutput": "(Sem saída)",
+        "lost": "O Orca perdeu o controle deste comando. Ele ainda pode estar em execução.",
+        "run": "Executar comando",
+        "stop": "Parar",
+        "unsent": "O agente não recebeu esta saída.",
+        "unsupported": "Não é possível executar comandos neste chat porque o agente é executado em outro host."
+      },
       "taskList": {
         "title": "Tarefas",
         "completed": "Concluída",
