@@ -1,3 +1,4 @@
+import { moveNativeChatShellRuns } from '@/components/native-chat/shell-command/native-chat-shell-runs'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { useNativeChatPaneLifetimeEffect } from '../../../pane/ownership/native-chat-pane-lifetime'
 import { useCallback, useContext, useRef } from 'react'
@@ -111,6 +112,9 @@ export function useStructuredAgentSessionCommandWrite(
         async () => {
           const outcome = await send()
           movedOn = outcome.kind === 'done' && outcome.value.replacementSessionId !== undefined
+          if (outcome.kind === 'done' && outcome.value.replacementSessionId) {
+            moveNativeChatShellRuns(sessionId, outcome.value.replacementSessionId)
+          }
           return outcome
         },
         () => {

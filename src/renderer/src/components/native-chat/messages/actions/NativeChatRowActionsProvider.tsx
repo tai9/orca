@@ -13,7 +13,7 @@ import { useNativeChatTabOwnerWorktreeId } from '@/lib/agent-session/tab-identit
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatRewindSurface } from '@/components/native-chat/messages/actions/use-native-chat-rewind-host'
 import type { NativeChatPaneForks } from '@/components/native-chat/messages/actions/use-native-chat-fork'
-import { NativeChatRunShellCommandContext } from '@/components/native-chat/shell-command/native-chat-shell-run-context'
+import { NativeChatShellRunnerContext } from '@/components/native-chat/shell-command/native-chat-shell-run-context'
 import { runNativeChatShellCommand } from '@/components/native-chat/shell-command/native-chat-shell-runs'
 import {
   NativeChatWaitingAgentMailContext,
@@ -77,9 +77,9 @@ export function NativeChatRowActionsProvider({
           <NativeChatForkedFromContext.Provider value={openSource}>
             <NativeChatWaitingAgentMailContext.Provider value={chat.waitingAgentMail}>
               <NativeChatWaitingAgentMailRowsContext.Provider value={chat.waitingAgentRows}>
-                <NativeChatRunShellCommandContext.Provider value={runShellCommand}>
+                <NativeChatShellRunnerContext.Provider value={runShellCommand}>
                   {children}
-                </NativeChatRunShellCommandContext.Provider>
+                </NativeChatShellRunnerContext.Provider>
               </NativeChatWaitingAgentMailRowsContext.Provider>
             </NativeChatWaitingAgentMailContext.Provider>
           </NativeChatForkedFromContext.Provider>

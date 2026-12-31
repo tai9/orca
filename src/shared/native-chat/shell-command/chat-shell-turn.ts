@@ -5,9 +5,9 @@ const NO_OUTPUT = '(Bash completed with no output)'
 
 export type ChatShellTurn = { command: string; stdout: string; stderr: string }
 
-/** `! command` typed in a chat, or null for a message. */
+/** `! command` typed in a chat, or null for a message; `![alt](url)` is an image. */
 export function chatShellCommandOf(text: string): string | null {
-  return /^\s*!\s*([^\s!=][\s\S]*)$/.exec(text)?.[1]?.trim() ?? null
+  return /^\s*!\s*([^\s!=[][\s\S]*)$/.exec(text)?.[1]?.trim() ?? null
 }
 
 // Output that prints these tags must not end its own envelope.

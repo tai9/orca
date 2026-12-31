@@ -1,6 +1,7 @@
 // Share single-line previews and multiline bodies with surrogate-safe cuts; agent-status-types.ts owns payload shapes and caps.
 
 import { chatPromptTextWithoutAttachments } from '../../native-chat/attachments/chat-attachment-tokens'
+import { typedChatText } from '../../native-chat/shell-command/chat-shell-turn'
 import { flattenRetainedSlice } from '../../text/flatten-retained-slice'
 import { compactDispatchPromptForStatus } from '../../orchestration/workers/orca-dispatch-status-prompt'
 import { BOT_CREATED_STATUS_LABEL, isBotCreatedKickoff } from '../../bot-created-kickoff'
@@ -54,7 +55,7 @@ export function normalizePromptField(value: unknown, preview = normalizeSingleLi
   }
   return (
     compactDispatchPromptForStatus(value, AGENT_STATUS_MAX_FIELD_LENGTH, preview) ??
-    preview(value, AGENT_STATUS_MAX_FIELD_LENGTH)
+    preview(typedChatText(value), AGENT_STATUS_MAX_FIELD_LENGTH)
   )
 }
 

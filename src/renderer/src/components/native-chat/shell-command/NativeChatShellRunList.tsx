@@ -4,6 +4,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   dismissNativeChatShellRun,
+  resumeNativeChatShellRun,
   sendNativeChatShellRun,
   stopNativeChatShellRun,
   useNativeChatShellRuns,
@@ -78,6 +79,16 @@ function NativeChatShellRunRow({ run }: { run: NativeChatShellRun }): React.JSX.
               onClick={() => void sendNativeChatShellRun(run)}
             >
               {t('components.native-chat.queuedMessages.send', 'Send')}
+            </Button>
+          ) : null}
+          {run.failure === 'lost' ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => void resumeNativeChatShellRun(run)}
+            >
+              {t('components.native-chat.usage.retry', 'Try again')}
             </Button>
           ) : null}
           <Button

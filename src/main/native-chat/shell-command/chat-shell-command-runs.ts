@@ -1,4 +1,5 @@
-import { spawn, type ChildProcess } from 'node:child_process'
+import { basename } from 'node:path'
+import { spawnProcess } from '@orca/process-host'
 import { stripTerminalControl } from '#shared/terminal/protocol/escape/terminal-control-stripping'
 import type { ChatShellCommandState } from '#shared/rpc-contract/structured-agent-session/agent-session-rpc-results'
 import { terminateWindowsProcessTree } from '../../pty/process-retirement/windows-process-tree-kill'
@@ -12,11 +13,13 @@ const FINISHED_KEEP_MS = 10 * 60_000
 
 type Run = {
   sessionId: string
-  child: ChildProcess
+  child: ReturnType<typeof spawnProcess>
   stdout: string
   stderr: string
   state: 'running' | 'done'
   stopped: boolean
+  /** Stopped, and programs it started may still be ending. */
+  ending: boolean
   exitCode: number | null
 }
 
@@ -25,18 +28,28 @@ let killsOnExit = false
 
 function launch(command: string): { file: string; args: string[] } {
   if (process.platform === 'win32') {
-    return { file: 'powershell.exe', args: ['-NoLogo', '-NonInteractive', '-Command', command] }
+    // Windows PowerShell writes to a pipe in the OEM code page unless told otherwise.
+    const script = `[Console]::OutputEncoding = [Text.Encoding]::UTF8\n${command}`
+    return { file: 'powershell.exe', args: ['-NoLogo', '-NonInteractive', '-Command', script] }
   }
   const shell = process.env.SHELL || (process.platform === 'darwin' ? '/bin/zsh' : '/bin/bash')
   // Interactive, so the person's aliases and functions work; the marker drops what their rc prints.
   const mark = `printf '%s\\n' ${MARKER}`
-  return { file: shell, args: ['-ilc', `${mark}; ${mark} >&2\n${command}`] }
+  // Agents comment their commands; zsh reads those as commands in an interactive shell.
+  const comments = basename(shell) === 'zsh' ? 'setopt interactivecomments; ' : ''
+  return { file: shell, args: ['-ilc', `${comments}${mark}; ${mark} >&2\n${command}`] }
 }
 
 /** Keeps the end of long output, where errors are. */
 function append(current: string, chunk: string): string {
   const next = current + chunk
   return next.length > MAX_OUTPUT_CHARS * 2 ? next.slice(-MAX_OUTPUT_CHARS * 2) : next
+}
+
+/** A progress line redraws itself; only its last state is worth reading. */
+function lastRedraw(line: string): string {
+  const drawn = line.replace(/\r+$/, '')
+  return drawn.slice(drawn.lastIndexOf('\r') + 1)
 }
 
 function readable(raw: string, settled: boolean): string {
@@ -49,14 +62,15 @@ function readable(raw: string, settled: boolean): string {
     .split('\t')
     .map(stripTerminalControl)
     .join('\t')
-    // A progress line redraws itself; only its last state is worth reading.
-    .replace(/[^\n]*\r(?=[^\n])/g, '')
+    .split('\n')
+    .map(lastRedraw)
+    .join('\n')
   return text.length > MAX_OUTPUT_CHARS
     ? `… (earlier output left out)\n${text.slice(-MAX_OUTPUT_CHARS)}`
     : text
 }
 
-function killRun({ child }: Run, signal: 'SIGTERM' | 'SIGKILL'): void {
+function killTree({ child }: Run, signal: 'SIGTERM' | 'SIGKILL'): void {
   if (child.pid === undefined) {
     return
   }
@@ -71,18 +85,20 @@ function killRun({ child }: Run, signal: 'SIGTERM' | 'SIGKILL'): void {
   }
 }
 
+export function endChatShellCommands(): void {
+  for (const run of runs.values()) {
+    if (run.state === 'running' || run.ending) {
+      killTree(run, 'SIGKILL')
+    }
+  }
+}
+
 function killAllOnExit(): void {
   if (killsOnExit) {
     return
   }
   killsOnExit = true
-  process.on('exit', () => {
-    for (const run of runs.values()) {
-      if (run.state === 'running') {
-        killRun(run, 'SIGKILL')
-      }
-    }
-  })
+  process.on('exit', endChatShellCommands)
 }
 
 export function startChatShellCommand(args: {
@@ -97,13 +113,14 @@ export function startChatShellCommand(args: {
   }
   killAllOnExit()
   const { file, args: shellArgs } = launch(args.command)
-  const child = spawn(file, shellArgs, {
+  const child = spawnProcess({
+    program: file,
+    args: shellArgs,
     cwd: args.cwd,
     env: args.env,
     // No terminal: a program that asks a question fails at once instead of waiting forever.
     stdio: ['ignore', 'pipe', 'pipe'],
-    detached: process.platform !== 'win32',
-    windowsHide: true
+    detached: process.platform !== 'win32'
   })
   const run: Run = {
     sessionId: args.sessionId,
@@ -112,6 +129,7 @@ export function startChatShellCommand(args: {
     stderr: '',
     state: 'running',
     stopped: false,
+    ending: false,
     exitCode: null
   }
   runs.set(args.runId, run)
@@ -152,10 +170,20 @@ export function stopChatShellCommand(sessionId: string, runId: string): void {
   if (run.state === 'done') {
     return
   }
+  if (run.stopped) {
+    return
+  }
   run.stopped = true
-  killRun(run, 'SIGTERM')
-  // An interactive shell ignores SIGTERM.
-  setTimeout(() => run.state === 'running' && killRun(run, 'SIGKILL'), FORCE_KILL_MS).unref()
+  run.ending = true
+  if (process.platform !== 'win32') {
+    // An interactive shell ignores SIGTERM and would go on to its next command.
+    run.child.kill('SIGKILL')
+  }
+  killTree(run, 'SIGTERM')
+  setTimeout(() => {
+    killTree(run, 'SIGKILL')
+    run.ending = false
+  }, FORCE_KILL_MS)
 }
 
 export function readChatShellCommand(sessionId: string, runId: string): ChatShellCommandState {

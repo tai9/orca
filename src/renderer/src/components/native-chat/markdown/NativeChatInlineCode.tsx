@@ -1,5 +1,5 @@
 import { CommentMarkdownDocumentCode } from '@/components/comment-markdown/comment-markdown-code-renderers'
-import { chatShellCommandOf } from '#shared/native-chat/shell-command/chat-shell-turn'
+import { runnableShellCode } from '../shell-command/native-chat-shell-run-context'
 import { NativeChatRunShellCommandButton } from '../shell-command/NativeChatRunShellCommandButton'
 
 /** Agents suggest commands as `! command`; those run from where they are written. */
@@ -10,7 +10,7 @@ export function NativeChatInlineCode(
   // A fenced block's code ends in a newline and has its own button.
   const command =
     typeof children === 'string' && children.startsWith('! ') && !children.endsWith('\n')
-      ? chatShellCommandOf(children)
+      ? runnableShellCode(undefined, children)
       : null
   return (
     <>
