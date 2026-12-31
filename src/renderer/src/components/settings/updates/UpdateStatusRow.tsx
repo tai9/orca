@@ -75,6 +75,8 @@ function lineCopy(line: UpdateStatusLine, t: Translate, intlLocale: string): Lin
           percent: percent(line.percent)
         })
       }
+    case 'building':
+      return { full: t('updates.fork.building', 'Building update') }
     case 'ready':
       return {
         full: t('settings.about.status.ready', '{{version}} ready', { version: line.version })

@@ -84,6 +84,17 @@ export type TeamUpdateRestart = { deadlineAt: number } & (
   | { phase: 'countdown'; countdownEndsAt: number }
 )
 
+/** What building the fork's main is doing, in order. */
+export const FORK_BUILD_STAGES = ['source', 'compile', 'native', 'package'] as const
+export type ForkBuildStage = (typeof FORK_BUILD_STAGES)[number]
+
+export type ForkBuild = {
+  /** Last stage reached; a finished build stays on the last one. */
+  stage: ForkBuildStage
+  startedAt: number
+  logPath: string
+}
+
 export type UpdateStatus = (
   | { state: 'idle' }
   | { state: 'checking'; userInitiated?: boolean }
@@ -140,6 +151,8 @@ export type UpdateStatus = (
     }
 ) & {
   source?: UpdateSource
+  /** A fork build: Orca builds its own update from source instead of downloading one. */
+  forkBuild?: ForkBuild
   automaticDownload?: boolean
   requiredByTeam?: boolean
   /** Emergency requirements share the managed restart flow. */

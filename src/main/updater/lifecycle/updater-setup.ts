@@ -1,5 +1,6 @@
 import { app } from 'electron'
 import { canSelfUpdate } from '../fork-self-update'
+import { installForkBuild } from '../fork-update-run'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
@@ -105,6 +106,10 @@ export class UpdaterSetup {
     trigger: UpdateInstallTrigger,
     isCurrentTeamRestart?: () => boolean
   ): QuitAndInstallAdmission {
+    // Forced: an installing status otherwise equals the ready one it follows.
+    if (installForkBuild((next) => this.updater.status.send(next, { force: true }))) {
+      return { accepted: true }
+    }
     return this.updater.installs.request(trigger, isCurrentTeamRestart)
   }
 

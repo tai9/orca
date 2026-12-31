@@ -12,6 +12,7 @@ import { UpdateErrorCardContent, type UpdateErrorCardModel } from './UpdateError
 import { LinuxPackageInstallRecoveryCard } from './LinuxPackageInstallRecoveryCard'
 import { formatUpdateDelayDate } from '../../settings/updates/update-delay-copy'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { ForkUpdateCardContent } from './ForkUpdateCardContent'
 import { UpdateCheckFeedback } from './UpdateCheckFeedback'
 import { UpdateAvailableContent } from './UpdateAvailableCardContent'
 import { UpdateDownloadingContent, UpdateReadyToInstallContent } from './UpdateDownloadCardContent'
@@ -43,6 +44,7 @@ export function UpdateCardStateContent({
   isLocalBuild,
   hasStartedDownload,
   localCliBusy,
+  installError,
   prefersReducedMotion,
   mediaFailed,
   mediaLoaded,
@@ -64,6 +66,7 @@ export function UpdateCardStateContent({
   isLocalBuild: boolean
   hasStartedDownload: boolean
   localCliBusy: boolean
+  installError: string | null
   prefersReducedMotion: boolean
   mediaFailed: boolean
   mediaLoaded: boolean
@@ -102,6 +105,20 @@ export function UpdateCardStateContent({
             : t('auto.components.UpdateCard.ea2a41adbe', "You're on the latest version.")
         }
         wrap={Boolean(unsupported)}
+      />
+    )
+  }
+  if (
+    status.forkBuild &&
+    (status.state === 'downloading' || status.state === 'downloaded' || status.state === 'error')
+  ) {
+    return (
+      <ForkUpdateCardContent
+        status={status}
+        build={status.forkBuild}
+        restartError={installError}
+        onRestart={onReadyRestart}
+        onClose={onCollapse}
       />
     )
   }

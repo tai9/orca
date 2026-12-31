@@ -28,6 +28,7 @@ import {
 import { mainProcessState as state, gpuFallbackEnvironment } from '../main-process-state'
 import { mainWindow } from '../../window/app-window-registry'
 import { noteGpuInfoUpdate } from '../../diagnostics/gpu-process-activity'
+import { forkAboutDetails } from '../../menu/fork-about-details'
 import { createGpuAccelerationAboutPanelOptions } from '../../menu/gpu-acceleration-about-panel'
 import { isWindowShownAndVisible } from '../../window/visibility/main-window-visibility'
 import { isWindowReadyForRecoveredPrompt } from './gpu-fallback-recovered-launch-gate'
@@ -90,7 +91,8 @@ export function updateGpuAccelerationAboutPanel(): void {
       appVersion: app.getVersion(),
       platform: process.platform,
       gpuFallbackActive: state.gpuFallbackActiveThisLaunch,
-      gpuFeatureStatus: state.gpuFeatureStatus
+      gpuFeatureStatus: state.gpuFeatureStatus,
+      fork: forkAboutDetails()
     })
   )
 }

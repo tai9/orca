@@ -30027,7 +30027,21 @@
       "deadline": "{{deadline}}까지 다시 시작하세요. Orca는 다시 시작하기 전에 세션을 저장합니다.",
       "download": "다운로드 페이지 열기"
     },
-    "remoteUpdateBusy": "이 서버는 이미 업데이트 중입니다. 끝난 뒤 다시 확인하세요."
+    "remoteUpdateBusy": "이 서버는 이미 업데이트 중입니다. 끝난 뒤 다시 확인하세요.",
+    "fork": {
+      "source": "최신 코드 가져오기",
+      "compile": "Orca 컴파일",
+      "native": "네이티브 구성 요소 빌드",
+      "package": "앱 패키징",
+      "failed": "업데이트 실패",
+      "restarting": "Orca 재시작 중",
+      "ready": "업데이트 준비 완료",
+      "building": "업데이트 빌드 중",
+      "log": "로그: {{path}}",
+      "keepWorking": "계속 작업하세요. Orca는 직접 선택할 때만 재시작됩니다.",
+      "restartingDetail": "Orca를 종료하고 업데이트를 설치한 뒤 다시 엽니다.",
+      "readyDetail": "빌드 {{version}}이(가) 준비되었습니다. Orca를 재시작하여 사용할까요?"
+    }
   },
   "onboarding": {
     "language": {
@@ -30763,6 +30777,10 @@
         "software": "소프트웨어 렌더링",
         "unknown": "알 수 없음({{status}})",
         "summary": "GPU 가속: {{status}}"
+      },
+      "fork": {
+        "source": "포크: {{repo}}",
+        "updated": "업데이트: {{date}}"
       }
     },
     "dialog": {

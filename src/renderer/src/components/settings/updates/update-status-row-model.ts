@@ -11,6 +11,7 @@ export type UpdateStatusLine =
   | { kind: 'unsupported-system' }
   | { kind: 'available'; version: string }
   | { kind: 'downloading'; version: string; percent: number }
+  | { kind: 'building' }
   | { kind: 'ready'; version: string }
   | { kind: 'installing'; version: string }
   | { kind: 'install-on-quit' }
@@ -171,7 +172,9 @@ function getPrimaryModel(
       }
     case 'downloading':
       return {
-        line: { kind: 'downloading', version: status.version, percent: status.percent },
+        line: status.forkBuild
+          ? { kind: 'building' }
+          : { kind: 'downloading', version: status.version, percent: status.percent },
         action: act('progress'),
         details: null,
         notesVersion: null

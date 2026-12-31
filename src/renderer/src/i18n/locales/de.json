@@ -29932,7 +29932,21 @@
       "deadline": "Neustart bis {{deadline}}. Orca speichert die Sitzungen vor dem Neustart.",
       "download": "Downloads öffnen"
     },
-    "remoteUpdateBusy": "Dieser Server wird bereits aktualisiert. Prüfe erneut, sobald der Vorgang abgeschlossen ist."
+    "remoteUpdateBusy": "Dieser Server wird bereits aktualisiert. Prüfe erneut, sobald der Vorgang abgeschlossen ist.",
+    "fork": {
+      "source": "Neuesten Code holen",
+      "compile": "Orca kompilieren",
+      "native": "Native Teile bauen",
+      "package": "App verpacken",
+      "failed": "Update fehlgeschlagen",
+      "restarting": "Orca wird neu gestartet",
+      "ready": "Update bereit",
+      "building": "Update wird gebaut",
+      "log": "Protokoll: {{path}}",
+      "keepWorking": "Arbeite weiter. Orca startet erst neu, wenn du es möchtest.",
+      "restartingDetail": "Orca wird geschlossen, installiert das Update und öffnet sich wieder.",
+      "readyDetail": "Build {{version}} ist bereit. Orca neu starten, um ihn zu verwenden?"
+    }
   },
   "jira": {
     "connect": {
@@ -31166,6 +31180,10 @@
         "unavailable": "Nicht verfügbar",
         "unknown": "Unbekannt ({{status}})",
         "unknownStatus": "Status nicht verfügbar"
+      },
+      "fork": {
+        "source": "Fork: {{repo}}",
+        "updated": "Aktualisiert: {{date}}"
       }
     },
     "dialog": {

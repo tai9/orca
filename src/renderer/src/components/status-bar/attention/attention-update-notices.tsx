@@ -45,11 +45,13 @@ export function appUpdateNotice(
       name,
       icon: <Download className={`${ICON} text-muted-foreground`} />,
       status: `${pct}%`,
-      tooltip: t(
-        'auto.components.status.bar.UpdateStatusSegment.248ee5d8ef',
-        'Orca v{{value0}} downloading… {{value1}}%',
-        { value0: status.version, value1: pct }
-      ),
+      tooltip: status.forkBuild
+        ? t('updates.fork.building', 'Building update')
+        : t(
+            'auto.components.status.bar.UpdateStatusSegment.248ee5d8ef',
+            'Orca v{{value0}} downloading… {{value1}}%',
+            { value0: status.version, value1: pct }
+          ),
       attention: false,
       count: 1
     }

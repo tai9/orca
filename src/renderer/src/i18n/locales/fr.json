@@ -30714,6 +30714,20 @@
     },
     "releaseNotReady": {
       "title": "Aucune mise à jour pour le moment"
+    },
+    "fork": {
+      "source": "Récupérer le dernier code",
+      "compile": "Compiler Orca",
+      "native": "Compiler les parties natives",
+      "package": "Empaqueter l'app",
+      "failed": "Échec de la mise à jour",
+      "restarting": "Redémarrage d'Orca",
+      "ready": "Mise à jour prête",
+      "building": "Compilation de la mise à jour",
+      "log": "Journal : {{path}}",
+      "keepWorking": "Continuez à travailler. Orca ne redémarre que si vous le décidez.",
+      "restartingDetail": "Orca se ferme, installe la mise à jour et se rouvre.",
+      "readyDetail": "Le build {{version}} est prêt. Redémarrer Orca pour l'utiliser ?"
     }
   },
   "onboarding": {
@@ -31339,6 +31353,10 @@
         "software": "Rendu logiciel",
         "unknown": "Inconnu ({{status}})",
         "summary": "Accélération GPU : {{status}}"
+      },
+      "fork": {
+        "source": "Fork : {{repo}}",
+        "updated": "Mis à jour : {{date}}"
       }
     },
     "dialog": {

@@ -30611,7 +30611,21 @@
       "deadline": "Reinicia antes de {{deadline}}. Orca guarda tus sesiones antes de reiniciar.",
       "download": "Abrir descargas"
     },
-    "remoteUpdateBusy": "Este servidor ya se está actualizando. Vuelve a comprobarlo cuando termine."
+    "remoteUpdateBusy": "Este servidor ya se está actualizando. Vuelve a comprobarlo cuando termine.",
+    "fork": {
+      "source": "Obtener el código más reciente",
+      "compile": "Compilar Orca",
+      "native": "Compilar partes nativas",
+      "package": "Empaquetar la app",
+      "failed": "Error al actualizar",
+      "restarting": "Reiniciando Orca",
+      "ready": "Actualización lista",
+      "building": "Compilando actualización",
+      "log": "Registro: {{path}}",
+      "keepWorking": "Sigue trabajando. Orca solo se reinicia cuando tú lo decidas.",
+      "restartingDetail": "Orca se cierra, instala la actualización y vuelve a abrirse.",
+      "readyDetail": "La compilación {{version}} está lista. ¿Reiniciar Orca para usarla?"
+    }
   },
   "jira": {
     "savedFilters": {
@@ -31339,6 +31353,10 @@
         "software": "Renderizado por software",
         "unknown": "Desconocida ({{status}})",
         "summary": "Aceleración GPU: {{status}}"
+      },
+      "fork": {
+        "source": "Fork: {{repo}}",
+        "updated": "Actualizado: {{date}}"
       }
     },
     "dialog": {

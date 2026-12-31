@@ -29932,7 +29932,21 @@
       "deadline": "{{deadline}} öncesinde yeniden başlatın. Orca yeniden başlamadan önce oturumlarınızı kaydeder.",
       "download": "İndirmeleri aç"
     },
-    "remoteUpdateBusy": "Bu sunucu zaten güncelleniyor. Güncelleme tamamlandığında yeniden kontrol edin."
+    "remoteUpdateBusy": "Bu sunucu zaten güncelleniyor. Güncelleme tamamlandığında yeniden kontrol edin.",
+    "fork": {
+      "source": "En son kodu al",
+      "compile": "Orca'yı derle",
+      "native": "Yerel parçaları derle",
+      "package": "Uygulamayı paketle",
+      "failed": "Güncelleme başarısız",
+      "restarting": "Orca yeniden başlatılıyor",
+      "ready": "Güncelleme hazır",
+      "building": "Güncelleme derleniyor",
+      "log": "Günlük: {{path}}",
+      "keepWorking": "Çalışmaya devam edin. Orca yalnızca siz istediğinizde yeniden başlar.",
+      "restartingDetail": "Orca kapanır, güncellemeyi yükler ve yeniden açılır.",
+      "readyDetail": "{{version}} derlemesi hazır. Kullanmak için Orca yeniden başlatılsın mı?"
+    }
   },
   "jira": {
     "connect": {
@@ -30615,6 +30629,10 @@
         "unavailable": "Kullanılamıyor",
         "unknown": "Bilinmiyor ({{status}})",
         "unknownStatus": "Durum bilgisi kullanılamıyor"
+      },
+      "fork": {
+        "source": "Fork: {{repo}}",
+        "updated": "Güncellendi: {{date}}"
       }
     },
     "dialog": {

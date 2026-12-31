@@ -30033,6 +30033,20 @@
     "remoteUpdateBusy": "此服务器已在更新中。请在更新完成后重新检查",
     "releaseNotReady": {
       "title": "暂无更新"
+    },
+    "fork": {
+      "source": "获取最新代码",
+      "compile": "编译 Orca",
+      "native": "构建原生组件",
+      "package": "打包应用",
+      "failed": "更新失败",
+      "restarting": "正在重启 Orca",
+      "ready": "更新已就绪",
+      "building": "正在构建更新",
+      "log": "日志：{{path}}",
+      "keepWorking": "可以继续工作。Orca 只会在你选择时重启。",
+      "restartingDetail": "Orca 将关闭、安装更新并重新打开。",
+      "readyDetail": "构建 {{version}} 已就绪。要重启 Orca 以使用它吗？"
     }
   },
   "onboarding": {
@@ -30660,6 +30674,10 @@
         "software": "软件渲染",
         "unknown": "未知（{{status}}）",
         "summary": "GPU 加速：{{status}}"
+      },
+      "fork": {
+        "source": "复刻：{{repo}}",
+        "updated": "更新时间：{{date}}"
       }
     },
     "dialog": {

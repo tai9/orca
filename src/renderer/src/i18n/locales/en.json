@@ -29980,7 +29980,21 @@
       "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
       "download": "Open downloads"
     },
-    "remoteUpdateBusy": "This server is already updating. Check again once it finishes."
+    "remoteUpdateBusy": "This server is already updating. Check again once it finishes.",
+    "fork": {
+      "source": "Get the latest code",
+      "compile": "Compile Orca",
+      "native": "Build native parts",
+      "package": "Package the app",
+      "failed": "Update failed",
+      "restarting": "Restarting Orca",
+      "ready": "Update ready",
+      "building": "Building update",
+      "log": "Log: {{path}}",
+      "keepWorking": "Keep working. Orca restarts only when you choose to.",
+      "restartingDetail": "Orca closes, installs the update and reopens.",
+      "readyDetail": "Build {{version}} is ready. Restart Orca to use it?"
+    }
   },
   "jira": {
     "connect": {
@@ -31260,6 +31274,10 @@
         "unavailable": "Unavailable",
         "unknown": "Unknown ({{status}})",
         "summary": "GPU acceleration: {{status}}"
+      },
+      "fork": {
+        "source": "Fork: {{repo}}",
+        "updated": "Updated: {{date}}"
       }
     },
     "dialog": {

@@ -288,6 +288,7 @@ export function UpdateCard(): React.JSX.Element | null {
       isLocalBuild={isLocalBuild}
       hasStartedDownload={hasStartedDownload.current}
       localCliBusy={localCliBusy}
+      installError={installError}
       prefersReducedMotion={prefersReducedMotion}
       mediaFailed={mediaFailed}
       mediaLoaded={mediaLoaded}

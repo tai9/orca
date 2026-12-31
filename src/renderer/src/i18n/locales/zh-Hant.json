@@ -29931,6 +29931,20 @@
     "remoteUpdateBusy": "此伺服器已在更新中。請在更新完成後再檢查一次。",
     "releaseNotReady": {
       "title": "尚無更新"
+    },
+    "fork": {
+      "source": "取得最新程式碼",
+      "compile": "編譯 Orca",
+      "native": "建置原生元件",
+      "package": "封裝應用程式",
+      "failed": "更新失敗",
+      "restarting": "正在重新啟動 Orca",
+      "ready": "更新已就緒",
+      "building": "正在建置更新",
+      "log": "記錄：{{path}}",
+      "keepWorking": "可以繼續工作。Orca 只會在你選擇時重新啟動。",
+      "restartingDetail": "Orca 將關閉、安裝更新並重新開啟。",
+      "readyDetail": "建置 {{version}} 已就緒。要重新啟動 Orca 以使用它嗎？"
     }
   },
   "jira": {
@@ -30713,6 +30727,10 @@
         "unavailable": "無法使用",
         "unknown": "未知（{{status}}）",
         "unknownStatus": "無法取得狀態"
+      },
+      "fork": {
+        "source": "分支：{{repo}}",
+        "updated": "更新時間：{{date}}"
       }
     },
     "dialog": {

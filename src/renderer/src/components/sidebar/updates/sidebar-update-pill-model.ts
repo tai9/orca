@@ -55,6 +55,9 @@ export function classifyAppKind(st: PillState, isWeb: boolean) {
         : ('avail' as const)
   }
   if (s.state === 'downloaded') {
+    if (s.forkBuild && !s.installing) {
+      return hide ? null : ('ready-man' as const)
+    }
     return s.installing && !s.automaticDownload ? ('prep' as const) : null
   }
   if (s.state !== 'error' || s.messageCode === 'releaseNotReady') {
@@ -92,7 +95,9 @@ export function deriveSidebarUpdatePillView(st: PillState, o: PillOpts = {}) {
     const p = s.state === 'downloading' ? Math.max(0, Math.min(100, Math.round(s.percent))) : 0
     label =
       appKind === 'dl'
-        ? t('sidebarPill.dl', 'Downloading {{p}}%', { p })
+        ? s.forkBuild
+          ? t('updates.fork.building', 'Building update')
+          : t('sidebarPill.dl', 'Downloading {{p}}%', { p })
         : t('sidebarPill.prep', 'Preparing…')
   } else if (appKind === 'fail') {
     phase = 'failed'

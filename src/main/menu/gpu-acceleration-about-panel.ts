@@ -5,6 +5,7 @@ export type GpuAccelerationAboutPanelOptions = {
   platform: NodeJS.Platform
   gpuFallbackActive: boolean
   gpuFeatureStatus: Pick<Electron.GPUFeatureStatus, 'gpu_compositing'> | null
+  fork?: { build: string; lines: string[] } | null
 }
 
 export function describeGpuAcceleration(
@@ -39,14 +40,17 @@ export function createGpuAccelerationAboutPanelOptions({
   appVersion,
   platform,
   gpuFallbackActive,
-  gpuFeatureStatus
+  gpuFeatureStatus,
+  fork
 }: GpuAccelerationAboutPanelOptions): Electron.AboutPanelOptionsOptions {
-  const status = translateMain('native.about.gpu.summary', 'GPU acceleration: {{status}}', {
+  const gpu = translateMain('native.about.gpu.summary', 'GPU acceleration: {{status}}', {
     status: describeGpuAcceleration(gpuFeatureStatus, gpuFallbackActive)
   })
+  const status = [...(fork?.lines ?? []), gpu].join('\n')
   return {
     applicationName: appName,
     applicationVersion: appVersion,
+    ...(fork ? { version: fork.build } : {}),
     ...(platform === 'linux' ? { copyright: status } : { credits: status })
   }
 }

@@ -1,15 +1,17 @@
-import { runProcess, spawnProcess } from '@orca/process-host'
-import { access, mkdir, open } from 'node:fs/promises'
-import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { runProcess } from '@orca/process-host'
+import { access } from 'node:fs/promises'
 import { dialog, type BrowserWindow } from 'electron'
 import { errorMessage } from '#shared/errors/error-message'
+import {
+  FORK_UPDATE_SCRIPT,
+  isForkUpdateBusy,
+  offerBuiltForkUpdate,
+  readyForkBuildCommit,
+  startForkBuild
+} from './fork-update-run'
 import type { UpdateStatus } from '#shared/updater/update-status-types'
 
 const MAX_LISTED_COMMITS = 10
-
-export const FORK_UPDATE_SCRIPT = join(homedir(), 'orca-fork-update.sh')
-export const FORK_UPDATE_LOG = join(homedir(), 'Library', 'Logs', 'orca-fork-update.log')
 
 export type ForkUpdateCheck =
   | { kind: 'up-to-date' }
@@ -57,26 +59,6 @@ export async function checkForkUpdate(
   }
 }
 
-/** Starts the update script on its own; it builds, quits Orca, installs and reopens it. */
-export async function startForkUpdateScript(repoDir: string): Promise<void> {
-  await mkdir(dirname(FORK_UPDATE_LOG), { recursive: true })
-  const logFile = await open(FORK_UPDATE_LOG, 'a')
-  try {
-    // Why detached: the script quits Orca, so it must not be tied to this process.
-    const child = spawnProcess({
-      program: '/bin/zsh',
-      args: [FORK_UPDATE_SCRIPT],
-      cwd: repoDir,
-      detached: true,
-      stdio: ['ignore', logFile.fd, logFile.fd]
-    })
-    child.unref()
-  } finally {
-    // The child holds its own copy of the descriptor.
-    await logFile.close()
-  }
-}
-
 /** The fork's "Check for Updates": compares this build with the fork's main and offers the update script. */
 export async function runForkUpdateCheckFromMenu(deps: {
   repoDir: string
@@ -84,7 +66,15 @@ export async function runForkUpdateCheckFromMenu(deps: {
   getMainWindow: () => BrowserWindow | null
   sendStatus: (status: UpdateStatus) => void
 }): Promise<void> {
+  if (isForkUpdateBusy()) {
+    return
+  }
   deps.sendStatus({ state: 'checking', userInitiated: true })
+  const built = await readyForkBuildCommit()
+  if (built && (await checkForkUpdate(deps.repoDir, built)).kind === 'up-to-date') {
+    offerBuiltForkUpdate(deps.sendStatus)
+    return
+  }
   const result = await checkForkUpdate(deps.repoDir, deps.buildCommit)
   if (result.kind === 'up-to-date') {
     deps.sendStatus({ state: 'not-available', userInitiated: true })
@@ -117,8 +107,7 @@ export async function runForkUpdateCheckFromMenu(deps: {
     message: `${result.count} new commit(s) on the fork's main`,
     detail:
       `${result.commits.join('\n')}${more}\n\n` +
-      `Update builds main (several minutes), then quits Orca, installs and reopens it.\n` +
-      `Log: ${FORK_UPDATE_LOG}`,
+      `Update builds main in the background for several minutes. You choose when to restart.`,
     buttons: ['Update', 'Later'],
     defaultId: 0,
     cancelId: 1
@@ -128,6 +117,6 @@ export async function runForkUpdateCheckFromMenu(deps: {
     ? await dialog.showMessageBox(win, options)
     : await dialog.showMessageBox(options)
   if (response === 0) {
-    await startForkUpdateScript(deps.repoDir)
+    await startForkBuild(deps.repoDir, deps.sendStatus)
   }
 }
