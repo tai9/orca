@@ -29001,6 +29001,10 @@
       "resumeSwitching": "자동 전환 재개",
       "inUse": "사용 중, 자동 전환에서 일시 중지됨"
     },
+    "icon": {
+      "choose": "아이콘 선택…",
+      "remove": "아이콘 제거"
+    },
     "rowMenu": {
       "moreActions": "추가 작업",
       "moreActionsFor": "{{label}}의 추가 작업",

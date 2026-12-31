@@ -29267,6 +29267,10 @@
       "resumeSwitching": "Otomatik geçişi sürdür",
       "inUse": "Kullanımda, otomatik geçişte duraklatıldı"
     },
+    "icon": {
+      "choose": "Simge seç…",
+      "remove": "Simgeyi kaldır"
+    },
     "rowMenu": {
       "moreActions": "Diğer işlemler",
       "moreActionsFor": "{{label}} için diğer işlemler",

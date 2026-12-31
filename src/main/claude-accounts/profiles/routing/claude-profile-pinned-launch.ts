@@ -11,6 +11,11 @@ import {
   isClaudeAccountPin
 } from '#shared/agent-accounts/claude/claude-profile-routing'
 import { readUserClaudeConfigDirAsSet, type ClaudeProfileDescriptor } from '../claude-profile-paths'
+import {
+  claudeStateFileAsync,
+  readClaudeFolderLoginAsync
+} from '../../sign-in/claude-account-folder'
+import { isClaudeFolderLoginForAccount } from '../../selection/observed-claude-managed-login'
 import type { ClaudeEnvPatch } from '../../runtime-auth/environment'
 import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
 import type { ClaudeAccountSelectionTarget } from '../../selection/runtime-selection'
@@ -18,7 +23,6 @@ import {
   getClaudeObservedConfigDirs,
   getClaudeProfileRouter
 } from './claude-profile-installed-router'
-import { isDirectory } from '../claude-profile-homes'
 import { claudeConfigFolderKey } from '#shared/agent-accounts/claude/claude-pane-account-folder'
 import { isLegacyAgentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
@@ -34,8 +38,7 @@ export function pinnedClaudeFolder(router: ClaudeProfileRouter, pin: string): st
   return (getClaudeObservedConfigDirs()?.list() ?? []).some(isFolder) &&
     ![router.systemDefaultHome(), join(router.userHome, '.claude'), ...router.accountHomes()].some(
       isFolder
-    ) &&
-    isDirectory(folder)
+    )
     ? folder
     : null
 }
@@ -56,6 +59,24 @@ export function claudeChatPin(
   }
   const pin = `${CLAUDE_FOLDER_PIN_PREFIX}${record.accountHome.path}`
   return pinnedClaudeFolder(router, pin) ? pin : undefined
+}
+
+/** The saved account a `folder:` pin's own login belongs to, so the chat can show that account's icon. */
+export async function pinnedFolderAccountId(
+  pin: string | null | undefined
+): Promise<string | undefined> {
+  const router = getClaudeProfileRouter()
+  const folder = router && pin ? pinnedClaudeFolder(router, pin) : null
+  if (!router || !folder) {
+    return undefined
+  }
+  const login = await readClaudeFolderLoginAsync(
+    await claudeStateFileAsync(folder, router.userHome)
+  )
+  const accounts = router.savedAccounts()
+  return login
+    ? accounts.find((account) => isClaudeFolderLoginForAccount(accounts, account, login))?.id
+    : undefined
 }
 
 export function isPinnedClaudeChat(record: AgentSessionRecord | null | undefined): boolean {

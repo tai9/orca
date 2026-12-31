@@ -1,4 +1,7 @@
-import { claudeChatPin } from '../../../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
+import {
+  claudeChatPin,
+  pinnedFolderAccountId
+} from '../../../../../claude-accounts/profiles/routing/claude-profile-pinned-launch'
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import { runAsWslMovedChat } from '../../../../../wsl/host-lifecycle/wsl-moved-chat-scope'
 import {
@@ -172,7 +175,9 @@ export const STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS = [
         // The chat is still being created; the caller asks again.
         throw new Error('session_not_found')
       }
-      return { pin: claudeChatPin(record) ?? null }
+      const pin = claudeChatPin(record) ?? null
+      const folderAccountId = await pinnedFolderAccountId(pin)
+      return { pin, ...(folderAccountId ? { folderAccountId } : {}) }
     }
   }),
   defineMethod({

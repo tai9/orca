@@ -88,7 +88,11 @@ export type AgentSessionRpcResults = {
   'agentSession.backgroundCommand': { command: string | null }
   'agentSession.cancel': AgentSessionMutationResult<AgentSessionCancelResult>
   'agentSession.cancelUsageLimitContinue': { ok: true }
-  'agentSession.claudeAccountPin': { pin: string | null }
+  'agentSession.claudeAccountPin': {
+    pin: string | null
+    /** The saved account signed in to the pinned folder. */
+    folderAccountId?: string
+  }
   'agentSession.close': { ok: true }
   'agentSession.commands': AgentSessionCommandsResult
   'agentSession.continuationContext': AgentSessionContinuationContext

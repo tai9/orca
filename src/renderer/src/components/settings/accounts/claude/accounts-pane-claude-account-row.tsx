@@ -1,4 +1,5 @@
 import type { ClaudeRateLimitAccountsState } from '#shared/agent-accounts/managed-account-types'
+import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { selectClaudeProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
@@ -13,9 +14,11 @@ import {
   claudeAccountNeedsSignIn,
   reauthenticateClaudeAccount
 } from './claude-sign-in-again'
+import { claudeAccountIconMenu } from './claude-account-icon-menu'
 import { claudeAccountRowCopy } from './claude-account-row-copy'
 import { AccountNameInlineEdit } from '../account-name-inline-edit'
 import { AccountRowMoreMenu } from '../account-row-more-menu'
+import { ClaudeAccountIcon } from '../../../provider-accounts/ClaudeAccountIcon'
 import { AccountCard, AccountCardTag } from '../account-card'
 import { AccountCardUsage, AccountUsageDetails } from '../account-card-usage'
 import { getObservedAccountUsage } from '#shared/agent-usage/rate-limits/account-usage-observations'
@@ -115,6 +118,7 @@ export function renderClaudeAccountRow(
           copy.name
         )
       }
+      icon={isRemoteAccountScope ? undefined : <ClaudeAccountIcon accountId={account.id} />}
       orderHandle={orderHandle}
       label={copy.identity}
       selecting={claudeAction === `select:${account.id}`}
@@ -161,6 +165,15 @@ export function renderClaudeAccountRow(
             pending: isRenaming,
             onRename: () => setRenameTarget(renameTargetFor('claude', account, accountRuntimeView))
           }}
+          icon={
+            isRemoteAccountScope
+              ? undefined
+              : claudeAccountIconMenu(
+                  account.id,
+                  () => useAppStore.getState().settings?.claudeAccountIcons,
+                  model.updateSettings
+                )
+          }
           signInAgain={
             needsSignIn
               ? undefined

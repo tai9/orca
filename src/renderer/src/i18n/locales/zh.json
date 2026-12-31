@@ -29012,6 +29012,10 @@
       "clearButton": "清除",
       "resultsStatus": "{{value1}} 个账户中的 {{value0}} 个"
     },
+    "icon": {
+      "choose": "选择图标…",
+      "remove": "移除图标"
+    },
     "rowMenu": {
       "moreActions": "更多操作",
       "moreActionsFor": "{{label}} 的更多操作",

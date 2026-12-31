@@ -57,6 +57,7 @@ export function AccountCard({
   editing = false,
   renaming = false,
   problem,
+  icon,
   facts = NO_FACTS,
   email,
   fullFacts = facts,
@@ -81,6 +82,7 @@ export function AccountCard({
   paused?: boolean
   editing?: boolean
   renaming?: boolean
+  icon?: ReactNode
   problem?: AccountProblem | null
   /** Who the account belongs to and its plan, on one line under its name. */
   facts?: readonly string[]
@@ -132,6 +134,7 @@ export function AccountCard({
         !offer && 'flex-wrap'
       )}
     >
+      {icon}
       <span
         ref={editing ? undefined : measureName}
         className={cn(

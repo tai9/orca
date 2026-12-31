@@ -29353,6 +29353,10 @@
       "resumeSwitching": "Resume automatic switching",
       "inUse": "In use, paused from automatic switching"
     },
+    "icon": {
+      "choose": "Choose icon…",
+      "remove": "Remove icon"
+    },
     "rowMenu": {
       "moreActions": "More actions",
       "moreActionsFor": "More actions for {{label}}",

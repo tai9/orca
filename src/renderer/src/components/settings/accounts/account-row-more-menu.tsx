@@ -1,5 +1,14 @@
 import { useRef, useState } from 'react'
-import { Link, LogIn, MoreHorizontal, Pencil, RedoDot, Trash2 } from 'lucide-react'
+import {
+  ImageIcon,
+  ImageOff,
+  Link,
+  LogIn,
+  MoreHorizontal,
+  Pencil,
+  RedoDot,
+  Trash2
+} from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { useTrackAccountAction } from './account-action-telemetry'
@@ -17,6 +26,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 export function AccountRowMoreMenu({
   accountLabel,
   rename,
+  icon,
   signInAgain,
   copySignInLink,
   pause,
@@ -28,6 +38,11 @@ export function AccountRowMoreMenu({
     disabled: boolean
     pending: boolean
     onRename: () => void
+  }
+  icon?: {
+    onChoose: () => void
+    /** Absent without a chosen icon. */
+    onRemove?: () => void
   }
   signInAgain?: {
     label: string
@@ -56,12 +71,13 @@ export function AccountRowMoreMenu({
   // Prevent Radix from restoring focus to the trigger after Rename focuses the inline field.
   const openingRenameRef = useRef(false)
 
-  if (!rename && !signInAgain && !copySignInLink && !pause && !remove) {
+  if (!rename && !icon && !signInAgain && !copySignInLink && !pause && !remove) {
     return null
   }
 
   const allDisabled =
     (!rename || rename.disabled || rename.pending) &&
+    !icon &&
     (!signInAgain || signInAgain.disabled || signInAgain.pending) &&
     (!copySignInLink || copySignInLink.disabled) &&
     (!pause || pause.disabled) &&
@@ -124,6 +140,18 @@ export function AccountRowMoreMenu({
             {t('accounts.rename.action', 'Rename')}
           </DropdownMenuItem>
         ) : null}
+        {icon ? (
+          <DropdownMenuItem onSelect={icon.onChoose}>
+            <ImageIcon className="size-3.5" />
+            {t('accounts.icon.choose', 'Choose icon…')}
+          </DropdownMenuItem>
+        ) : null}
+        {icon?.onRemove ? (
+          <DropdownMenuItem onSelect={icon.onRemove}>
+            <ImageOff className="size-3.5" />
+            {t('accounts.icon.remove', 'Remove icon')}
+          </DropdownMenuItem>
+        ) : null}
         {signInAgain ? (
           <DropdownMenuItem
             disabled={signInAgain.disabled || signInAgain.pending}
@@ -166,7 +194,7 @@ export function AccountRowMoreMenu({
               : t('accounts.pause.pauseSwitching', 'Pause from automatic switching')}
           </DropdownMenuItem>
         ) : null}
-        {(rename || signInAgain || copySignInLink || pause) && remove ? (
+        {(rename || icon || signInAgain || copySignInLink || pause) && remove ? (
           <DropdownMenuSeparator />
         ) : null}
         {remove ? (

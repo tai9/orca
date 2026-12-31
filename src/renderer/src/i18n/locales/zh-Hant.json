@@ -29271,6 +29271,10 @@
       "resumeSwitching": "恢復自動切換",
       "inUse": "使用中，已暫停參與自動切換"
     },
+    "icon": {
+      "choose": "選擇圖示…",
+      "remove": "移除圖示"
+    },
     "rowMenu": {
       "moreActions": "更多操作",
       "moreActionsFor": "{{label}} 的更多操作",

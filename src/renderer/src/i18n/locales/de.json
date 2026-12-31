@@ -29272,6 +29272,10 @@
       "resumeSwitching": "Automatischen Wechsel fortsetzen",
       "inUse": "In Verwendung, vom automatischen Wechsel pausiert"
     },
+    "icon": {
+      "choose": "Symbol auswählen…",
+      "remove": "Symbol entfernen"
+    },
     "rowMenu": {
       "moreActions": "Weitere Aktionen",
       "moreActionsFor": "Weitere Aktionen für {{label}}",

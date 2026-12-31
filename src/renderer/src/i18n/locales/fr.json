@@ -29546,6 +29546,10 @@
       "resumeSwitching": "Reprendre le changement automatique",
       "inUse": "Utilisé, exclu du changement automatique"
     },
+    "icon": {
+      "choose": "Choisir une icône…",
+      "remove": "Supprimer l’icône"
+    },
     "rowMenu": {
       "moreActions": "Plus d’actions",
       "moreActionsFor": "Plus d’actions pour {{label}}",

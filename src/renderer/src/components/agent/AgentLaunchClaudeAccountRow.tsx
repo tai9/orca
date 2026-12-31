@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { ClaudeAccountIcon } from '../provider-accounts/ClaudeAccountIcon'
 import { getManagedAccountInlineLabel } from '#shared/agent-accounts/managed-account-display-names'
 import { CLAUDE_ACCOUNT_PIN_SYSTEM } from '#shared/agent-accounts/claude/claude-profile-routing'
 
@@ -63,6 +64,7 @@ export function AgentLaunchClaudeAccountRow({
             aria-label={t('agentPicker.claudeAccountLabel', 'Claude account for this launch')}
             className="min-w-0 max-w-full"
           >
+            <ClaudeAccountIcon accountId={pin ?? selectedId} />
             <span className="truncate text-xs">{current}</span>
             <ChevronDown className="size-3 shrink-0" />
           </Button>
@@ -77,6 +79,7 @@ export function AgentLaunchClaudeAccountRow({
             onValueChange={(value) => onChange(value === FOLLOW_SELECTION ? undefined : value)}
           >
             <DropdownMenuRadioItem value={FOLLOW_SELECTION}>
+              <ClaudeAccountIcon accountId={selectedId} />
               {t('agentPicker.claudeAccountSelected', 'Selected · {{account}}', {
                 account: labelOf(selectedId)
               })}
@@ -87,6 +90,7 @@ export function AgentLaunchClaudeAccountRow({
             </DropdownMenuRadioItem>
             {localAccounts.map((account) => (
               <DropdownMenuRadioItem key={account.id} value={account.id}>
+                <ClaudeAccountIcon accountId={account.id} />
                 <span className="truncate">{getManagedAccountInlineLabel(account)}</span>
               </DropdownMenuRadioItem>
             ))}

@@ -28994,6 +28994,10 @@
       "resumeSwitching": "自動切り替えを再開",
       "inUse": "使用中（自動切り替えは一時停止）"
     },
+    "icon": {
+      "choose": "アイコンを選択…",
+      "remove": "アイコンを削除"
+    },
     "rowMenu": {
       "moreActions": "その他の操作",
       "moreActionsFor": "{{label}} のその他の操作",

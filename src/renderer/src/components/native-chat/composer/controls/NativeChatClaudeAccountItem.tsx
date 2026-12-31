@@ -3,6 +3,7 @@ import { UserRound } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { ClaudeAccountIcon } from '../../../provider-accounts/ClaudeAccountIcon'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { getManagedAccountInlineLabel } from '#shared/agent-accounts/managed-account-display-names'
 import {
@@ -34,11 +35,16 @@ export function NativeChatClaudeAccountItem({
   // Why: a fresh chat's composer mounts before its session record exists, so the first reads
   // can fail; each failure schedules another attempt before falling back to the selection.
   // Keyed by session so another chat's read never shows here.
-  const [read, setRead] = useState<{ sessionId: string; attempt: number; pin?: string | null }>({
+  const [read, setRead] = useState<{
+    sessionId: string
+    attempt: number
+    pin?: string | null
+    folderAccountId?: string
+  }>({
     sessionId,
     attempt: 0
   })
-  const current = read.sessionId === sessionId ? read : { sessionId, attempt: 0 }
+  const current: typeof read = read.sessionId === sessionId ? read : { sessionId, attempt: 0 }
   const attempt = current.attempt
   const pin = current.pin
   const settled = pin !== undefined
@@ -49,7 +55,7 @@ export function NativeChatClaudeAccountItem({
     let live = true
     const timer = setTimeout(() => {
       callStructuredAgentSession({ kind: 'local' }, 'agentSession.claudeAccountPin', { sessionId })
-        .then((result) => live && setRead({ sessionId, attempt, pin: result.pin }))
+        .then((result) => live && setRead({ sessionId, attempt, ...result }))
         .catch(() => {
           if (!live) {
             return
@@ -80,7 +86,10 @@ export function NativeChatClaudeAccountItem({
     <Tooltip>
       <TooltipTrigger asChild>
         <span className="flex min-w-0 max-w-56 shrink items-center gap-1">
-          <UserRound className="size-3 shrink-0" aria-hidden />
+          <ClaudeAccountIcon
+            accountId={current.folderAccountId ?? accountId}
+            fallback={<UserRound className="size-3 shrink-0" aria-hidden />}
+          />
           <span className={className}>{label}</span>
         </span>
       </TooltipTrigger>

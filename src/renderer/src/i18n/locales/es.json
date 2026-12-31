@@ -28534,6 +28534,10 @@
       "resumeSwitching": "Reanudar el cambio automático",
       "inUse": "En uso, en pausa para el cambio automático"
     },
+    "icon": {
+      "choose": "Elegir icono…",
+      "remove": "Quitar icono"
+    },
     "rowMenu": {
       "moreActions": "Más acciones",
       "moreActionsFor": "Más acciones para {{label}}",

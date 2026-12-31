@@ -19,6 +19,7 @@ import type { BrowserPasswordsGlobalSettings } from '../browser/passwords/browse
 import type { BrowserSignInImportGlobalSettings } from '../browser/cookies/browser-sign-in-import-offer'
 import type { BrowserMemorySaverGlobalSettings } from '../browser/guest-lifecycle/browser-memory-saver'
 import type { BrowserUseGlobalSettings } from '../browser/browser-use-settings'
+import type { ClaudeAccountIconSettings } from '../agent-accounts/claude/claude-account-icons'
 import type { BrowserProfilePickGlobalSettings } from '../browser/profiles/browser-profile-pick-settings'
 import type { PerfNoticeGlobalSettings } from '../perf-notices/perf-notice-settings'
 import type { ClaudeAccountSwitchSettings } from '../agent-accounts/claude/claude-account-switch-settings'
@@ -131,6 +132,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   BrowserMemorySaverGlobalSettings &
   BrowserUseGlobalSettings &
   BrowserProfilePickGlobalSettings &
+  ClaudeAccountIconSettings &
   PerfNoticeGlobalSettings &
   NestedWorkerDepthSettings &
   AgentWorkspaceTrustSettings &
